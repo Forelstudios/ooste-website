@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oosté — lettertypes kiezen</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Jost:wght@300;400;500&family=Tenor+Sans&family=Marcellus&family=Inter:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #e9e2d6; color: #1d1b18; font-family: 'Jost', sans-serif; padding: 48px 24px 80px; }
+  header { max-width: 1100px; margin: 0 auto 36px; }
+  header h1 { font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: 44px; }
+  header p { max-width: 640px; line-height: 1.6; color: #4f4940; margin-top: 8px; }
+  .grid { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(480px, 1fr)); gap: 28px; }
+  .var { background: linear-gradient(180deg, #f7f2ea 0%, #efe7da 55%, #e4d8c5 100%); border: 1px solid rgba(29,27,24,.1); }
+  .head { display: flex; align-items: baseline; gap: 14px; padding: 18px 24px 0; }
+  .head .n { font: 500 13px Jost; background: #1d1b18; color: #f7f2ea; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; }
+  .head h2 { font: 400 18px Jost; }
+  .head span { font: 400 13px Jost; color: #5d574e; }
+  .frame { padding: 22px 24px 30px; }
+  .nav { display: flex; justify-content: space-between; align-items: center; font-size: 12px; letter-spacing: .18em; text-transform: uppercase; padding-bottom: 18px; border-bottom: 1px solid rgba(29,27,24,.1); }
+  .nav img { height: 34px; }
+  .nav div { display: flex; gap: 22px; }
+  .eb { margin-top: 26px; font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: #6b645b; }
+  .dt { font-size: 34px; line-height: 1.1; margin: 10px 0 10px; }
+  .tx { font-size: 14px; line-height: 1.65; color: #4f4940; max-width: 380px; }
+  .row { display: flex; align-items: center; gap: 20px; margin-top: 22px; }
+  .btn { font-size: 11px; letter-spacing: .25em; text-transform: uppercase; background: #1d1b18; color: #f7f2ea; padding: 14px 26px; }
+  .price { font-size: 22px; }
+  .sw { font-size: 12px; letter-spacing: .25em; text-transform: uppercase; }
+  /* varianten */
+  .f1 .ui { font-family: 'Jost', sans-serif; font-weight: 400; } .f1 .dt { font-family: 'Cormorant Garamond', serif; font-weight: 300; } .f1 .price { font-family: 'Cormorant Garamond', serif; }
+  .f2 .ui { font-family: 'Tenor Sans', sans-serif; } .f2 .tx { font-family: 'Jost', sans-serif; } .f2 .dt { font-family: 'Cormorant Garamond', serif; font-weight: 300; } .f2 .price { font-family: 'Cormorant Garamond', serif; }
+  .f3 .ui { font-family: 'Marcellus', serif; } .f3 .tx { font-family: 'Jost', sans-serif; font-weight: 300; } .f3 .dt { font-family: 'Marcellus', serif; } .f3 .price { font-family: 'Marcellus', serif; }
+  .f4 .ui, .f4 .tx { font-family: 'Cormorant Garamond', serif; font-weight: 400; } .f4 .tx { font-size: 17px; } .f4 .nav, .f4 .eb, .f4 .btn, .f4 .sw { letter-spacing: .22em; font-size: 13px; } .f4 .dt { font-family: 'Cormorant Garamond', serif; font-weight: 300; font-style: italic; } .f4 .price { font-family: 'Cormorant Garamond', serif; }
+  .f0 .ui, .f0 .tx { font-family: 'Inter', sans-serif; font-weight: 300; } .f0 .dt, .f0 .price { font-family: 'Cormorant Garamond', serif; font-weight: 300; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Lettertypes</h1>
+  <p>Kies de letter voor navbar, labels, knoppen en lopende tekst. De grote koppen blijven in alle varianten verfijnd. Variant 0 is wat er nu op de site staat (Inter). Zeg bijvoorbeeld "lettertype 1".</p>
+</header>
+<div class="grid" id="grid"></div>
+<script>
+const V = [
+  ['f1', 1, 'Jost + Cormorant', 'Geometrisch, sluit aan bij de ronde O’s van het OOSTÉ-logo. Mijn aanrader.'],
+  ['f2', 2, 'Tenor Sans + Cormorant', 'Klassiek, licht wijd: echt luxe-boutique.'],
+  ['f3', 3, 'Marcellus + Jost', 'Gebeitelde romeinse kapitalen, statig en tijdloos.'],
+  ['f4', 4, 'Alleen Cormorant', 'Volledig schreef: zacht, editorial, heel rustig.'],
+  ['f0', 0, 'Inter + Cormorant (huidig)', 'Ter vergelijking: wat er nu op de site staat.'],
+];
+document.getElementById('grid').innerHTML = V.map(([c, n, name, txt]) => `
+  <div class="var ${c}">
+    <div class="head"><div class="n">${n}</div><h2>${name}</h2><span>${txt}</span></div>
+    <div class="frame">
+      <div class="nav ui"><div><span>Collectie</span><span>Verhaal</span></div><img src="logo-oostee.png" alt="Oosté"><div><span>Contact</span><span>Tas (0)</span></div></div>
+      <div class="eb ui">02 — Detail</div>
+      <div class="dt">Het oog</div>
+      <p class="tx">Volnerf leer, met de hand gestikt en afgewerkt met een metallic opdruk. Gemaakt om jaren mee te gaan en mooier te worden met de tijd.</p>
+      <div class="row"><span class="btn ui">In winkelmand</span><span class="price">€ 79</span><span class="sw ui">Bordeaux</span></div>
+    </div>
+  </div>`).join('');
+</script>
+</body>
+</html>
