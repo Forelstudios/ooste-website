@@ -66,7 +66,8 @@ function dataTex(data, w, h, repeat) {
 
 // Nappa-nerf: fijne, zachte korrels (Worley) met ondiepe groefjes en poriën. Bewust zonder
 // grote vormen, zodat de tegel (0,6 eenheid) op afstand niet als patroon herhaalt.
-function grainNormalMap(N = 1024) {
+// Wordt vooraf gebakken naar public/textures/grain-normal.webp (scripts/bake.html); runtime laadt het plaatje.
+export function grainNormalData(N = 1024) {
   const rand = rng(7), C = 60, cs = N / C;
   const px = new Float32Array(C * C), py = new Float32Array(C * C);
   for (let k = 0; k < C * C; k++) { px[k] = .15 + .7 * rand(); py[k] = .15 + .7 * rand(); }
@@ -86,7 +87,12 @@ function grainNormalMap(N = 1024) {
       h[p] = smooth(0, .5, e) * .3 - Math.sqrt(f1) / cs * .3 - Math.max(0, pores[p] - .76) * 1.2 + fine[p] * .35;
     }
   }
-  return dataTex(heightToNormal(h, N, N, .9, true), N, N, true);
+  return heightToNormal(h, N, N, .9, true);
+}
+function grainNormalMap() {
+  const t = new THREE.TextureLoader().load(`${import.meta.env.BASE_URL}textures/grain-normal.webp`);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.flipY = false; t.anisotropy = 8;   // flipY uit: zelfde oriëntatie als de oude DataTexture
+  return t;
 }
 
 // Niet-herhalend over het hele paneel: kleur-/glansvlekken en zachte kreukels (clearcoat-normal).

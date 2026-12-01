@@ -1,0 +1,25 @@
+<!doctype html>
+<!-- Bakt de procedurele textures naar WebP. Draaien: npm run bake (zie scripts/bake.sh) -->
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+</head><body><pre id="out"></pre>
+<script type="module">
+import { bakeFace, CARD_COUNT } from '../src/three/cards.js';
+import { grainNormalData } from '../src/three/model.js';
+
+const fonts = ['500 20px Inter', '400 20px Inter', 'italic 400 20px "Cormorant Garamond"', '400 20px "Cormorant Garamond"'];
+await Promise.all(fonts.map(f => document.fonts.load(f).catch(() => {})));
+await document.fonts.ready;
+
+const out = {};
+const webp = cv => cv.toDataURL('image/webp', .92);
+for (let i = 0; i < CARD_COUNT; i++) for (const back of [false, true]) {
+  const f = bakeFace(i, back);
+  for (const k in f) out[`cards/c${i}-${back ? 'back' : 'front'}-${k}.webp`] = webp(f[k]);
+}
+const N = 1024, data = grainNormalData(N), cv = document.createElement('canvas');
+cv.width = cv.height = N;
+cv.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(data.buffer), N, N), 0, 0);
+out['textures/grain-normal.webp'] = webp(cv);
+document.getElementById('out').textContent = JSON.stringify(out);
+</script></body></html>

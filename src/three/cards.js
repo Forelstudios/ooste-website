@@ -43,8 +43,8 @@ const DESIGNS = [
 ];
 
 // ---------- canvas-maat: 85,6 mm breed ----------
-const SMALL = typeof matchMedia !== 'undefined' && matchMedia('(max-width: 700px)').matches;
-const RW = SMALL ? 1400 : 2048, RH = Math.round(RW * 54 / 85.6);
+const RW = 1400,   // bakresolutie; scherp genoeg voor de waaier op retina
+      RH = Math.round(RW * 54 / 85.6);
 const K = RW / 85.6;                                   // px per mm
 const SANS = 'Inter, "Helvetica Neue", Arial, sans-serif';
 const SERIF = '"Cormorant Garamond", "Didot", Georgia, serif';
@@ -293,45 +293,40 @@ function paintBack(L, d, i) {
 }
 
 // ---------- materialen ----------
-function tex(cv, srgb) {
-  const t = new THREE.CanvasTexture(cv); t.anisotropy = 16;
-  if (srgb) t.colorSpace = THREE.SRGBColorSpace;
-  return t;
-}
-function faceMaterial(d, paint, i, withIr) {
-  const L = { col: layer(), rm: layer(), h: layer(), ir: withIr ? layer() : null };
-  const m = new THREE.MeshPhysicalMaterial({
-    roughness: 1, metalness: 1, transparent: true,
-    clearcoat: d.metal || paint === paintBack ? 0 : .3, clearcoatRoughness: .12, specularIntensity: d.metal ? 1 : .35, envMapIntensity: d.metal ? 1 : .55,
-    polygonOffset: true, polygonOffsetFactor: -1,
-  });
-  const draw = () => {
-    for (const k in L) if (L[k]) L[k].c.clearRect(0, 0, RW, RH);
-    paint(L, d, i);
-    const nrm = toNormal(L.h, RW / 512 * 1.6);
-    if (!m.map) {
-      m.map = tex(L.col.cv, true); m.roughnessMap = m.metalnessMap = tex(L.rm.cv);
-      m.normalMap = tex(nrm); m.normalScale.set(1, 1);
-      if (L.ir) { m.iridescence = 1; m.iridescenceMap = m.iridescenceThicknessMap = tex(L.ir.cv); m.iridescenceIOR = 1.8; m.iridescenceThicknessRange = [180, 720]; }
-      m.needsUpdate = true;
-    } else {
-      m.map.needsUpdate = m.roughnessMap.needsUpdate = true;
-      m.normalMap.image = nrm; m.normalMap.needsUpdate = true;
-      if (L.ir) m.iridescenceMap.needsUpdate = true;
-    }
-  };
-  draw();
-  REDRAW.push(draw);
-  return m;
+// ---------- bakken (alleen scripts/bake.html) ----------
+// Tekent alle lagen van één kant van een pasje. Het resultaat wordt als WebP opgeslagen in
+// public/cards/, zodat de site niets hoeft uit te rekenen (dat kostte ~4 s CPU bij het laden).
+export const CARD_COUNT = DESIGNS.length;
+export function bakeFace(i, back) {
+  const d = DESIGNS[i], L = { col: layer(), rm: layer(), h: layer(), ir: d.holo ? layer() : null };
+  (back ? paintBack : paintFront)(L, d, i);
+  const out = { col: L.col.cv, rm: L.rm.cv, nrm: toNormal(L.h, RW / 512 * 1.6) };
+  if (L.ir) out.ir = L.ir.cv;
+  return out;
 }
 
-// fonts (Inter / Cormorant uit pasjes.html) zijn bij het bouwen vaak nog niet binnen → daarna opnieuw tekenen
-const REDRAW = [];
-let fontsHooked = false;
-function hookFonts() {
-  if (fontsHooked || typeof document === 'undefined' || !document.fonts) return; fontsHooked = true;
-  Promise.all(['500 20px Inter', '400 20px Inter', 'italic 400 20px "Cormorant Garamond"', '400 20px "Cormorant Garamond"'].map(f => document.fonts.load(f).catch(() => {})))
-    .then(() => document.fonts.ready).then(() => REDRAW.forEach(f => f()));
+// ---------- runtime: gebakken plaatjes laden ----------
+const loader = new THREE.TextureLoader();
+function load(i, face, kind, srgb, m, apply) {
+  loader.load(`${import.meta.env.BASE_URL}cards/c${i}-${face}-${kind}.webp`, t => {
+    t.anisotropy = 16; if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+    apply(t); m.needsUpdate = true;
+  });
+}
+function faceMaterial(d, back, i) {
+  const face = back ? 'back' : 'front';
+  // tot de plaatjes binnen zijn: effen basiskleur, zodat er nooit een gat zit
+  const m = new THREE.MeshPhysicalMaterial({
+    color: '#ffffff', roughness: d.rough, metalness: d.metalness, transparent: true,
+    clearcoat: d.metal || back ? 0 : .3, clearcoatRoughness: .12, specularIntensity: d.metal ? 1 : .35, envMapIntensity: d.metal ? 1 : .55,
+    polygonOffset: true, polygonOffsetFactor: -1,
+  });
+  m.color.set(d.base[0]);
+  load(i, face, 'col', true, m, t => { m.map = t; m.color.set('#ffffff'); });
+  load(i, face, 'rm', false, m, t => { m.roughnessMap = m.metalnessMap = t; m.roughness = m.metalness = 1; });
+  load(i, face, 'nrm', false, m, t => { m.normalMap = t; m.normalScale.set(1, 1); });
+  if (d.holo) load(i, face, 'ir', false, m, t => { m.iridescence = 1; m.iridescenceMap = m.iridescenceThicknessMap = t; m.iridescenceIOR = 1.8; m.iridescenceThicknessRange = [180, 720]; });
+  return m;
 }
 
 // ISO-vorm: afgeronde rechthoek, UV's 0..1 over het hele pasje
@@ -362,13 +357,12 @@ export function buildCard(i, { W, H }) {
   body.translate(0, 0, -T / 2);
   group.add(new THREE.Mesh(body, edge));
 
-  const front = new THREE.Mesh(faceGeo(shape, cw, ch, false), faceMaterial(d, paintFront, i, !!d.holo));
+  const front = new THREE.Mesh(faceGeo(shape, cw, ch, false), faceMaterial(d, false, i % DESIGNS.length));
   front.position.z = T / 2 + .0002;
-  const back = new THREE.Mesh(faceGeo(shape, cw, ch, false), faceMaterial(d, paintBack, i, !!d.holo));
+  const back = new THREE.Mesh(faceGeo(shape, cw, ch, false), faceMaterial(d, true, i % DESIGNS.length));
   back.rotation.y = Math.PI; back.position.z = -T / 2 - .0002;
   group.add(front, back);
 
-  hookFonts();
   group.traverse(o => o.isMesh && (o.material.transparent = true));
   return group;
 }

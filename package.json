@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build && cp -R mockups dist/mockups",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "bake": "zsh scripts/bake.sh"
   },
   "dependencies": {
     "@react-three/fiber": "^9.8.2",
