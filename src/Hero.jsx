@@ -1,6 +1,6 @@
 // 3D-hero: de pasjeshouder zweeft, pasjes vliegen bij scrollen uit in een waaier,
 // daarna rijdt de camera langs de details (H3D.details). Port van mockups/pasjes.html.
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -49,10 +49,12 @@ function fit(cam, b, pad) {
 }
 
 export default function Hero({ color, refs }) {
-  const { gl, scene } = useThree();
+  const { gl, scene, camera } = useThree();
+  const [ready, setReady] = useState(false);
 
   // model + pasjes eenmalig opbouwen
   const H = useMemo(() => {
+    if (query.has('perf')) console.log(`PERF build-start ${Math.round(performance.now())}`);
     const H3D = buildHolder({ leather: COLORS[0].leather, metal: COLORS[0].metal });
     const CH = H3D.card.H, Y1 = H3D.size.H / 2, SLOTS = H3D.slots;
     const cards = SLOTS.map((s, i) => {
@@ -65,6 +67,7 @@ export default function Hero({ color, refs }) {
     });
     // volgorde in de waaier = volgorde in diepte, zodat pasjes nooit door elkaar gaan
     const order = cards.map((_, i) => i).sort((a, b) => SLOTS[a].z - SLOTS[b].z);
+    if (query.has('perf')) console.log(`PERF build-end ${Math.round(performance.now())}`);
     return { ...H3D, cards, order };
   }, []);
 
@@ -75,6 +78,17 @@ export default function Hero({ color, refs }) {
     scene.environment = env; scene.environmentIntensity = .9;
     return () => { env.dispose(); pmrem.dispose(); };
   }, [gl, scene]);
+
+  // shaders vooraf en parallel compileren (anders blokkeert de eerste render seconden lang)
+  useEffect(() => {
+    let live = true;
+    gl.compileAsync(H.group, camera, scene).catch(() => {}).then(() => {
+      if (!live) return;
+      if (query.has('perf')) console.log(`PERF compiled ${Math.round(performance.now())} programs ${gl.info.programs.length}`);
+      setReady(true);
+    });
+    return () => { live = false; };
+  }, [gl, camera, scene, H]);
 
   // kleurwissel: doelkleur, wordt in de loop gelerpt
   const target = useRef({ leather: new THREE.Color(color.leather), metal: new THREE.Color(color.metal) });
@@ -97,7 +111,9 @@ export default function Hero({ color, refs }) {
   const tmp = useMemo(() => ({ v: new THREE.Vector3(), QI: new THREE.Quaternion(), baseM: new THREE.Matrix4(), invM: new THREE.Matrix4(), eul: new THREE.Euler() }), []);
   const forcedP = query.has('p') ? parseFloat(query.get('p')) : null;
 
+  const firstFrame = useRef(true);
   useFrame(({ camera: cam, clock, size, setSize }, dt) => {
+    if (ready && firstFrame.current) { firstFrame.current = false; if (query.has('perf')) requestAnimationFrame(() => console.log(`PERF model-frame ${Math.round(performance.now())}`)); }
     // canvas altijd exact schermvullend (R3F mist soms een resize, o.a. bij laden in een iframe)
     if (size.width !== innerWidth || size.height !== innerHeight) setSize(innerWidth, innerHeight);
     const s = st.current, t = clock.elapsedTime, holder = H.group, DETAILS = H.details || [], N = DETAILS.length;
@@ -206,7 +222,7 @@ export default function Hero({ color, refs }) {
     <>
       <directionalLight color="#fff4e6" intensity={2.4} position={[3, 8, 7]} />
       <hemisphereLight args={['#ffffff', '#d9cfc0', .6]} />
-      <primitive object={H.group} />
+      {ready && <primitive object={H.group} />}
     </>
   );
 }
