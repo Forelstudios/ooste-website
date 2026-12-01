@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oosté — pasjeshouder</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Pinyon+Script&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<script type="importmap">
+{ "imports": {
+  "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+} }
+</script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  /* achtergrond 1: crème → zand, statisch, met een vleugje korrel */
+  body { font-family: Inter, sans-serif; font-weight: 300; color: #1d1b18; background: linear-gradient(180deg, #f7f2ea 0%, #efe7da 55%, #e4d8c5 100%) fixed; }
+  body::before { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: .05;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  .scroll { height: 800vh; }
+  canvas { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; display: block; cursor: grab; z-index: 1; }
+  /* navbar 1: glas — onzichtbaar bovenaan, matglazen crème balk zodra je scrolt */
+  nav { position: fixed; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; padding: 24px 48px; z-index: 4; font-size: 12px; letter-spacing: .18em; text-transform: uppercase; transition: padding .4s, background-color .4s, box-shadow .4s; }
+  nav > * { flex: 1; } nav > .logo { flex: none; }
+  nav .logo img { display: block; height: 46px; transition: height .4s; }
+  nav .links { display: flex; gap: 36px; } nav .links.r { justify-content: flex-end; }
+  nav .ham, nav .bag { display: none; background: none; border: 0; cursor: pointer; color: inherit; }
+  body.scrolled nav { padding: 12px 48px; background: rgba(247,242,234,.84); -webkit-backdrop-filter: blur(22px) saturate(1.3); backdrop-filter: blur(22px) saturate(1.3); box-shadow: 0 1px 0 rgba(29,27,24,.07); }
+  body.scrolled nav .logo img { height: 34px; }
+  .menu { position: fixed; inset: 0; z-index: 3; background: rgba(247,242,234,.86); -webkit-backdrop-filter: blur(26px) saturate(1.2); backdrop-filter: blur(26px) saturate(1.2); padding: 120px 28px 36px; display: flex; flex-direction: column; opacity: 0; pointer-events: none; transition: opacity .35s; }
+  body.menu-open .menu { opacity: 1; pointer-events: auto; }
+  .menu a { font-family: 'Cormorant Garamond', serif; font-size: 40px; font-weight: 300; line-height: 1.35; color: #1d1b18; text-decoration: none; border-bottom: 1px solid rgba(29,27,24,.1); padding: 6px 0; }
+  .menu .foot { margin-top: auto; font-size: 10px; letter-spacing: .25em; text-transform: uppercase; color: #6b645b; display: flex; justify-content: space-between; }
+  .ui { position: fixed; left: 0; right: 0; bottom: 44px; text-align: center; z-index: 2; pointer-events: none; }
+  .name { font-size: 12px; letter-spacing: .25em; text-transform: uppercase; margin-bottom: 18px; }
+  .swatches { display: flex; gap: 22px; justify-content: center; pointer-events: auto; }
+  .swatch { width: 26px; height: 26px; border-radius: 50%; cursor: pointer; position: relative; box-shadow: inset 0 0 0 3px var(--m); }
+  .swatch::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 1px solid #1d1b18; opacity: 0; transition: opacity .3s; }
+  .swatch.active::after { opacity: 1; }
+  .hint { position: fixed; bottom: 50px; right: 48px; z-index: 2; font-size: 10px; letter-spacing: .25em; text-transform: uppercase; color: #6b645b; }
+  .detail { position: fixed; left: 48px; top: 50%; transform: translateY(-50%); max-width: 250px; z-index: 2; pointer-events: none; opacity: 0; }
+  .detail .eb { font-size: 10px; letter-spacing: .3em; text-transform: uppercase; color: #6b645b; margin-bottom: 14px; }
+  .detail .dt { font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: 34px; line-height: 1.1; margin-bottom: 12px; }
+  .detail .tx { font-size: 13px; line-height: 1.6; color: #5d574e; }
+  /* bij inzoomen vult het leer het beeld: tekst licht maken */
+  .detail, .ui, .hint { transition: color .6s; }
+  body.zoom .detail, body.uil .ui, body.uil .hint { color: #f3ece0; }
+  body.zoom .detail .eb, body.zoom .detail .tx { color: rgba(243,236,224,.7); }
+  body.zoom .detail::before { background: #f3ece0; }
+  body.uil .swatch::after { border-color: #f3ece0; }
+  .detail::before { content: ''; display: block; width: 28px; height: 1px; background: #1d1b18; opacity: .5; margin-bottom: 18px; }
+  .detail.right { left: auto; right: 48px; text-align: right; } .detail.right::before { margin-left: auto; }
+  @media (max-width: 700px) {
+    nav, body.scrolled nav { padding: 16px 22px; } nav .links, .hint { display: none; }
+    nav .ham, nav .bag { display: flex; align-items: center; } nav .bag { justify-content: flex-end; gap: 6px; font-size: 11px; }
+    nav .logo img { height: 36px; } body.scrolled nav .logo img { height: 28px; }
+    .detail { left: 24px; right: 24px; top: 84px; transform: none; max-width: none; text-align: center; }
+    .detail.right { left: 24px; right: 24px; text-align: center; }
+    .detail::before { display: none; } .detail .dt { font-size: 26px; margin-bottom: 0; } .detail .tx { display: none; } .detail .eb { margin-bottom: 8px; }
+  }
+</style>
+</head>
+<body>
+<nav>
+  <div class="links"><span>Collectie</span><span>Verhaal</span></div>
+  <button class="ham" aria-label="Menu" data-ham><svg width="22" height="14" viewBox="0 0 22 14" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M0 1h22M0 7h22M0 13h22"/></svg></button>
+  <div class="logo"><img src="logo-oostee.png" alt="Oosté"></div>
+  <div class="links r"><span>Contact</span><span>Tas (0)</span></div>
+  <div class="bag"><svg width="18" height="20" viewBox="0 0 18 20" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M1.5 6h15l-1 13h-13z"/><path d="M5.5 6V4.5a3.5 3.5 0 0 1 7 0V6"/></svg><span>0</span></div>
+</nav>
+<div class="menu"><a>Collectie</a><a>Verhaal</a><a>Contact</a><a>Tas (0)</a><div class="foot"><span>Instagram</span><span>NL / EN</span></div></div>
+<canvas></canvas>
+<div class="ui"><div class="name" data-name>Bordeaux</div><div class="swatches" data-swatches></div></div>
+<div class="hint">Scroll ↓</div>
+<div class="detail" data-detail><div class="eb" data-eb></div><div class="dt" data-dt></div><div class="tx">Placeholder — korte tekst over dit detail, volgt van Oosté.</div></div>
+<div class="scroll"></div>
+
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { buildHolder } from './model.js';
+import { buildCard } from './cards.js';
+
+const q = new URLSearchParams(location.search);
+// De drie uitvoeringen uit Daans voorbeelden
+const COLORS = [
+  { name: 'Bordeaux', leather: '#4a0f10', metal: '#d4a64a' },
+  { name: 'Groen',    leather: '#0f2a1d', metal: '#d4a64a' },
+  { name: 'Navy',     leather: '#101729', metal: '#c9ccd2' },
+];
+const ROOM = '#efe9df';
+
+// ---------- scene ----------
+const canvas = document.querySelector('canvas');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+const scene = new THREE.Scene();
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture;
+scene.environmentIntensity = .9;
+const cam = new THREE.PerspectiveCamera(30, 1, .1, 200);
+
+const key = new THREE.DirectionalLight('#fff4e6', 2.4);
+key.position.set(3, 8, 7);
+scene.add(key, new THREE.HemisphereLight('#ffffff', '#d9cfc0', .6));
+
+// ---------- achtergrond: trage warme gradient (fullscreen quad, achter alles) ----------
+const bgU = { uTime: { value: 0 }, uRes: { value: new THREE.Vector2(1, 1) }, uTint: { value: new THREE.Color(COLORS[0].leather) }, uZoom: { value: 0 } };
+const bg = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+  uniforms: bgU, depthWrite: false, depthTest: false,
+  vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, .9999, 1.); }`,
+  fragmentShader: `
+    precision highp float;
+    varying vec2 vUv; uniform float uTime, uZoom; uniform vec2 uRes; uniform vec3 uTint;
+    float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+    float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
+      return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), f.x), f.y); }
+    float fbm(vec2 p){ float s = 0., a = .5; for (int i = 0; i < 4; i++){ s += a*n(p); p = p*2.03 + 17.1; a *= .5; } return s; }
+    void main(){
+      vec2 p = (vUv - .5) * vec2(uRes.x / uRes.y, 1.);
+      float t = uTime * .035;
+      vec2 w = vec2(fbm(p*1.3 + vec2(t, -t*.7)), fbm(p*1.3 + vec2(-t*.8, t) + 5.2));
+      float f = fbm(p*1.1 + w*1.6 + t*.4);
+      vec3 cream = vec3(.949, .925, .882), sand = vec3(.902, .859, .792), light = vec3(.984, .969, .941);
+      vec3 c = mix(sand, cream, smoothstep(.25, .75, f));
+      // zacht licht achter het product
+      float r = length(p - vec2(0., .04));
+      c = mix(c, light, smoothstep(.75, .0, r) * .7);
+      // heel licht meekleuren met het leer, onderin
+      c = mix(c, c * (.75 + .5 * uTint / max(max(uTint.r, uTint.g), max(uTint.b, .001))), .06 * smoothstep(.2, -.6, p.y) * (.6 + .4*f));
+      // vignet, iets dieper bij inzoomen
+      c *= 1. - (.07 + .07*uZoom) * smoothstep(.45, 1.15, length(p * vec2(.8, 1.)));
+      c += (h(gl_FragCoord.xy + fract(uTime)*91.) - .5) / 255. * 2.2;   // grain tegen banding
+      gl_FragColor = vec4(c, 1.);
+    }`,
+}));
+bg.frustumCulled = false; bg.renderOrder = -1;
+// achtergrond 1 is nu CSS (body); de shader-gradient staat uit
+bg.visible = false; scene.add(bg);
+
+// ---------- pasjeshouder (uit model.js) ----------
+const H3D = buildHolder({ leather: COLORS[0].leather, metal: COLORS[0].metal });
+const holder = H3D.group, leather = H3D.leather, metal = H3D.metal;
+const Y1 = H3D.size.H / 2;
+scene.add(holder);
+
+// ---------- pasjes (verzonnen ontwerpen) ----------
+const CW = H3D.card.W, CH = H3D.card.H;
+// startplek per pasje uit H3D.slots (x, top, z, side) — elk pasje in een eigen vak
+const SLOTS = H3D.slots;
+const cards = SLOTS.map((s, i) => {
+  const g = buildCard(i, H3D.card);
+  g.userData.start = new THREE.Vector3(s.x, s.top - CH / 2, s.z);
+  g.userData.lift = Math.max(0, Y1 + .06 - (s.top - CH));   // recht omhoog tot de onderrand vrij is van het leer
+  holder.add(g);
+  return g;
+});
+// volgorde in de waaier = volgorde in diepte: achterste vak → achterste/linker pasje.
+// Zo blijft de z-volgorde tijdens de vlucht gelijk en gaan pasjes nooit door elkaar heen.
+const order = cards.map((_, i) => i).sort((a, b) => SLOTS[a].z - SLOTS[b].z);
+
+// ---------- waaier ----------
+const E = (x, y, z) => new THREE.Quaternion().setFromEuler(new THREE.Euler(x, y, z));
+function targets() {
+  const spread = cam.aspect < .8 ? .2 : .26, r = 3.1;
+  return order.map((_, k) => {
+    const a = (k - 1) * spread;
+    return { p: new THREE.Vector3(Math.sin(a) * r, -.5 + Math.cos(a) * r, .3 + k * .04), q: E(0, 0, -a) };
+  });
+}
+function bounds(T) {
+  let x0 = -1.85, x1 = 1.85, y0 = -1.3, y1 = 1.35;
+  if (T) T.forEach(t => { x0 = Math.min(x0, t.p.x - 1.7); x1 = Math.max(x1, t.p.x + 1.7); y1 = Math.max(y1, t.p.y + 1.3); });
+  return { w: x1 - x0, h: y1 - y0, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 };
+}
+function fit(b, pad) {
+  const tan = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
+  return { d: Math.max(b.h * pad / (2 * tan), b.w * pad / (2 * tan * cam.aspect)), cx: b.cx, cy: b.cy };
+}
+
+// ---------- kleur wisselen ----------
+const tLeather = new THREE.Color(COLORS[0].leather), tMetal = new THREE.Color(COLORS[0].metal);
+const wrap = document.querySelector('[data-swatches]'), nameEl = document.querySelector('[data-name]');
+COLORS.forEach((c, i) => {
+  const s = document.createElement('div');
+  s.className = 'swatch' + (i === 0 ? ' active' : '');
+  s.style.background = c.leather; s.style.setProperty('--m', c.metal);
+  s.onclick = () => { wrap.querySelectorAll('.swatch').forEach(x => x.classList.remove('active')); s.classList.add('active'); nameEl.textContent = c.name; tLeather.set(c.leather); tMetal.set(c.metal); };
+  wrap.appendChild(s);
+});
+const start = +q.get('c') || 0; if (start) wrap.children[start].click(), leather.color.set(COLORS[start].leather), metal.color.set(COLORS[start].metal);
+
+// ---------- draaien met muis ----------
+let rot = .5, vel = 0, dragging = false, lastX = 0;
+canvas.addEventListener('pointerdown', e => { dragging = true; lastX = e.clientX; });
+addEventListener('pointermove', e => { if (!dragging) return; vel = (e.clientX - lastX) * .01; rot += vel; lastX = e.clientX; });
+addEventListener('pointerup', () => dragging = false);
+
+// setSize zet ook de CSS-maat → geen 2x-zoom op retina
+function resize() { renderer.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); bgU.uRes.value.set(innerWidth, innerHeight); }
+addEventListener('resize', resize); resize();
+
+// ---------- animatie ----------
+const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const forcedP = q.has('p') ? parseFloat(q.get('p')) : null;
+if (q.has('r')) rot = parseFloat(q.get('r'));
+let pS = 0;
+const clock = new THREE.Clock(), tmpV = new THREE.Vector3(), QI = new THREE.Quaternion();
+
+// ---------- camerarit langs de details ----------
+// Fasen van de scroll: .012–.17 pasjes vliegen uit · tot .3 waaier staat stil · .3–1 inzoomen langs H3D.details
+const FLY0 = .012, FLY = .15, STAG = .006, P_TOUR = .3;
+// cubic-bezier zoals in CSS; (.42,0,.12,1): soepel op gang, lang en zacht uitlopen
+function cubicBezier(x1, y1, x2, y2) {
+  const B = (a, b, t) => 3 * a * t * (1 - t) * (1 - t) + 3 * b * t * t * (1 - t) + t * t * t;
+  const D = (a, b, t) => 3 * a * (1 - t) * (1 - t) + 6 * (b - a) * t * (1 - t) + 3 * (1 - b) * t * t;
+  return x => { if (x <= 0) return 0; if (x >= 1) return 1; let t = x;
+    for (let i = 0; i < 8; i++) { const d = D(x1, x2, t); if (Math.abs(d) < 1e-6) break; t = clamp(t - (B(x1, x2, t) - x) / d); }
+    return B(y1, y2, t); };
+}
+const flyEase = cubicBezier(.42, 0, .12, 1);
+const smooth = t => t * t * (3 - 2 * t);
+cards.forEach(c => c.userData.curve = new THREE.CubicBezierCurve3(new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()));
+const DETAILS = H3D.details || [];
+// kijkrichting (lokaal) + draai van de houder per detail, zodat het licht over het leer strijkt
+const VIEW = {
+  logo:   { dir: [0, .32, 1],     yaw: -.12, inkM: 'dark' },
+  oog:    { dir: [.42, .12, 1],   yaw: .22, side: 'r' },
+  slogan: { dir: [-.38, -.05, 1], yaw: -.28 },
+  stiksel: { dir: [-.3, .2, 1],  yaw: .3, side: 'r', ink: 'dark', inkM: 'light' },
+  leer:   { dir: [.55, .45, .75], yaw: .38 },
+};
+const FALLBACK = [[0, .3, 1], [.4, .1, 1], [-.4, 0, 1], [.5, .4, .8]];
+// placeholderteksten, klant schrijft de echte
+const LABEL = { logo: 'Reliëf logo', oog: 'Het oog', slogan: 'Goudopdruk', stiksel: 'Hand gestikt', leer: 'Volnerf leer' };
+const detailEl = document.querySelector('[data-detail]'), ebEl = document.querySelector('[data-eb]'), dtEl = document.querySelector('[data-dt]');
+let shownDetail = -1;
+const uiEl = document.querySelector('.ui'), hintEl = document.querySelector('.hint');
+const baseM = new THREE.Matrix4(), invM = new THREE.Matrix4(), eul = new THREE.Euler();
+function baseMatrix(yaw, front, out) { return out.makeRotationFromEuler(eul.set(-.08, front + yaw, 0)); }
+
+renderer.setAnimationLoop(() => {
+  const dt = clock.getDelta(), t = clock.elapsedTime;
+  const p = forcedP ?? clamp(scrollY / (document.body.scrollHeight - innerHeight));
+  pS = forcedP ?? lerp(pS, p, .08);
+  const N = DETAILS.length;
+  const s = N ? clamp((pS - P_TOUR) / (.97 - P_TOUR)) : 0;    // tour-voortgang
+  // stappen met rustpunten: per segment 65% bewegen, 35% stilstaan op het detail
+  const x = s * N, seg = Math.min(Math.floor(x), Math.max(N - 1, 0)), fr = ease(clamp((x - seg) / .65));
+  const pos = seg + fr;                                        // 0 = waaier, i+1 = detail i
+  const zoomIn = clamp(pos);                                   // 0..1 tijdens eerste segment
+
+  // zweven: ademen, licht kantelen; rustiger als je dichtbij bent
+  const calm = 1 - .7 * zoomIn;
+  const k = ease(clamp(pS / .06));                             // naar de voorkant draaien zodra je scrolt
+  if (pS < .002 && !dragging && !q.has('r')) { vel *= .94; rot += vel + dt * .45; }
+  const front = Math.round(rot / (Math.PI * 2)) * Math.PI * 2;
+  const yawAt = v => { const i = Math.floor(v), u = v - i, A = i < 1 ? 0 : yawOf(i - 1), B = i + 1 > N ? A : yawOf(i); return lerp(A, B, u); };
+  const yaw = N ? yawAt(pos) : 0;
+  holder.rotation.y = lerp(rot, front, k) + yaw + Math.sin(t * .5) * .1 * k * calm;
+  holder.rotation.x = -.08 + Math.sin(t * .6) * .035 * calm;
+  holder.rotation.z = Math.sin(t * .43 + 1) * .025 * calm;
+  holder.position.y = Math.sin(t * .9) * .07 * calm;
+  holder.position.x = Math.sin(t * .37) * .02 * calm;
+  leather.color.lerp(tLeather, .06); metal.color.lerp(tMetal, .06);
+  bgU.uTime.value = t; bgU.uTint.value.copy(leather.color); bgU.uZoom.value = zoomIn;
+
+  // pasjes: in één beweging uit hun vak naar de waaier. Pad = recht omhoog tot vrij van het leer,
+  // daarna een boog (raaklijn ook omhoog) naar de waaier; één easing over de hele booglengte → geen knik of pauze.
+  const T = targets();
+  const gone = ease(clamp(pos / .6));
+  order.forEach((ci, n) => {
+    const card = cards[ci], st = card.userData.start, lift = card.userData.lift, tg = T[n], cv = card.userData.curve;
+    const e = flyEase(clamp((pS - FLY0 - (order.length - 1 - n) * STAG) / FLY));   // voorste pasje een tikje eerst
+    cv.v0.copy(st); cv.v0.y += lift;
+    const dy = Math.max(.5, tg.p.y - cv.v0.y);
+    cv.v1.copy(cv.v0); cv.v1.y += dy * .8;
+    cv.v2.copy(tg.p); cv.v2.y -= dy * .25;
+    cv.v3.copy(tg.p);
+    cv.needsUpdate = true;
+    const L = cv.getLength(), dist = e * (lift + L);
+    if (dist <= lift) {
+      card.position.copy(st); card.position.y += dist; card.quaternion.copy(QI);
+    } else {
+      const v = Math.min(1, (dist - lift) / L);   // afronding >1 geeft NaN in getPointAt
+      cv.getPointAt(v, card.position);
+      card.position.z += Math.sin(v * Math.PI) * (.3 + .18 * n);   // boogje naar voren, per laag iets meer
+      card.quaternion.slerpQuaternions(QI, tg.q, smooth(v));
+    }
+    if (gone > 0) {
+      card.position.x += (n - 1) * 2.2 * gone; card.position.y += 2.6 * gone; card.position.z += .8 * gone;
+      card.rotateZ(-(n - 1) * .35 * gone);
+    }
+    card.visible = gone < .999;
+    card.traverse(o => o.isMesh && (o.material.opacity = 1 - gone));
+  });
+
+  // camera: waaierbeeld (wereld)
+  const a = fit(bounds(null), cam.aspect < .8 ? 1.3 : 2.0), b = fit(bounds(T), 1.5);
+  const c = flyEase(clamp((pS - FLY0) / (FLY + 2 * STAG)));
+  const d = lerp(a.d, b.d, c), cy = lerp(a.cy, b.cy, c);
+  cam.position.set(0, cy + .7, d);
+  tmpV.set(0, cy, 0);
+  if (pos > 0) {
+    // camerarit in lokale coördinaten van de houder (zonder zweef), daarna naar wereld
+    baseMatrix(0, front, invM).invert();
+    const camPts = [cam.position.clone().applyMatrix4(invM)], lookPts = [tmpV.clone().applyMatrix4(invM)];
+    const mob = cam.aspect < 1 ? Math.pow(1 / cam.aspect, .68) : 1;   // smal scherm: iets verder weg
+    DETAILS.forEach((dd, i) => {
+      const v = VIEW[dd.name], dir = new THREE.Vector3(...(v ? v.dir : FALLBACK[i % 4])).normalize();
+      camPts.push(dd.position.clone().addScaledVector(dir, dd.distance * 1.25 * mob));
+      lookPts.push(dd.position.clone());
+    });
+    const u = pos / N;
+    const cp = new THREE.CatmullRomCurve3(camPts, false, 'centripetal').getPoint(u);
+    const lp = new THREE.CatmullRomCurve3(lookPts, false, 'centripetal').getPoint(u);
+    baseMatrix(yaw, front, baseM);
+    cam.position.copy(cp.applyMatrix4(baseM));
+    tmpV.copy(lp.applyMatrix4(baseM));
+  }
+  cam.lookAt(tmpV);
+
+  // label per detail
+  const near = Math.round(pos), di = near - 1, alpha = di >= 0 && di < N ? clamp(1 - Math.abs(pos - near) * 6) : 0;
+  if (di !== shownDetail && di >= 0 && di < N) {
+    shownDetail = di; const nm = DETAILS[di].name;
+    ebEl.textContent = String(di + 1).padStart(2, '0') + ' — Detail';
+    dtEl.textContent = LABEL[nm] || nm.charAt(0).toUpperCase() + nm.slice(1);
+  }
+  detailEl.style.opacity = alpha.toFixed(3);
+  // kleurkeuze + hint uitfaden zodra de camera inzoomt (anders liggen ze over het model)
+  const uiA = clamp(1 - pos / .35);
+  uiEl.style.opacity = hintEl.style.opacity = uiA.toFixed(3);
+  wrap.style.pointerEvents = uiA > .5 ? 'auto' : 'none';
+  const vw = di >= 0 && di < N ? VIEW[DETAILS[di].name] || {} : {}, light = pos > .7 && ((innerWidth <= 700 && vw.inkM) || vw.ink) !== 'dark';
+  document.body.classList.toggle('zoom', light); document.body.classList.toggle('uil', pos > .7 && vw.ink !== 'dark'); document.body.classList.toggle('deep', light && pos > 1.5);
+  detailEl.classList.toggle('right', vw.side === 'r');
+  renderer.render(scene, cam);
+});
+function yawOf(i) { const v = VIEW[DETAILS[i].name]; return v ? v.yaw : (i % 2 ? .25 : -.2); }
+
+// navbar: glazen balk zodra je scrolt (of bij ?p>0 voor screenshots), menu op mobiel
+const onScroll = () => document.body.classList.toggle('scrolled', scrollY > 8 || (forcedP ?? 0) > 0);
+addEventListener('scroll', onScroll, { passive: true }); onScroll();
+document.querySelector('[data-ham]').onclick = () => document.body.classList.toggle('menu-open');
+document.querySelectorAll('.menu a').forEach(a => a.onclick = () => document.body.classList.remove('menu-open'));
+if (q.has('menu')) document.body.classList.add('menu-open');
+</script>
+</body>
+</html>

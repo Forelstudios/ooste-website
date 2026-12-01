@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ooste — hero-varianten</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<script type="importmap">
+{ "imports": {
+  "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+} }
+</script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Inter, sans-serif; font-weight: 300; }
+  .label { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 5;
+    font: 500 11px Inter; letter-spacing: .15em; text-transform: uppercase; background: #ff4d00; color: #fff; padding: 5px 10px; border-radius: 99px; }
+  section { position: relative; height: 100vh; min-height: 680px; overflow: hidden; }
+  canvas.three { display: block; cursor: grab; }
+  canvas.three:active { cursor: grabbing; }
+  nav { position: absolute; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; padding: 28px 48px; z-index: 3; font-size: 12px; letter-spacing: .18em; text-transform: uppercase; }
+  nav .logo { font-family: 'Cormorant Garamond', serif; font-size: 26px; letter-spacing: .35em; text-transform: uppercase; }
+  nav .links { display: flex; gap: 36px; }
+  .swatch { width: 26px; height: 26px; border-radius: 50%; border: 1px solid rgba(0,0,0,.15); cursor: pointer; position: relative; transition: transform .3s; }
+  .swatch::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 1px solid currentColor; opacity: 0; transition: opacity .3s; }
+  .swatch.active::after { opacity: 1; }
+  .swatch:hover { transform: scale(1.08); }
+  .btn { display: inline-block; padding: 16px 34px; font: 400 11px Inter; letter-spacing: .25em; text-transform: uppercase; text-decoration: none; }
+  .serif { font-family: 'Cormorant Garamond', serif; font-weight: 300; }
+
+  /* A — Atelier */
+  #a { background: radial-gradient(ellipse at 50% 55%, #fbf8f3 0%, #efe9df 70%); color: #1d1b18; }
+  #a canvas { position: absolute; inset: 0; }
+  #a .center { position: absolute; left: 0; right: 0; bottom: 64px; text-align: center; z-index: 2; }
+  #a h1 { position: absolute; top: 15vh; left: 0; right: 0; text-align: center; font-size: clamp(44px, 6vw, 88px); line-height: 1; z-index: 2; pointer-events: none; }
+  #a h1 em { font-style: italic; }
+  #a .name { font-size: 12px; letter-spacing: .25em; text-transform: uppercase; margin-bottom: 18px; }
+  #a .swatches { display: flex; gap: 22px; justify-content: center; color: #1d1b18; margin-bottom: 30px; }
+  #a .btn { border: 1px solid #1d1b18; color: #1d1b18; }
+
+  /* B — Noir */
+  #b { background: #0c0c0c; color: #ece7df; }
+  #b nav { color: #ece7df; }
+  #b canvas { position: absolute; inset: 0; }
+  #b .left { position: absolute; left: 48px; bottom: 80px; z-index: 2; max-width: 440px; }
+  #b .eyebrow { font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: #9c9387; margin-bottom: 22px; }
+  #b h1 { font-size: clamp(48px, 5.5vw, 84px); line-height: .98; margin-bottom: 26px; }
+  #b p { color: #9c9387; font-size: 15px; line-height: 1.7; margin-bottom: 34px; }
+  #b .btn { background: #ece7df; color: #0c0c0c; }
+  #b .right { position: absolute; right: 48px; bottom: 80px; z-index: 2; display: flex; flex-direction: column; gap: 4px; }
+  #b .opt { display: flex; align-items: center; gap: 16px; padding: 12px 0; cursor: pointer; color: #6d665d; font-size: 12px; letter-spacing: .2em; text-transform: uppercase; transition: color .3s; border-bottom: 1px solid #222; min-width: 220px; }
+  #b .opt.active { color: #ece7df; }
+  #b .opt i { width: 14px; height: 14px; border-radius: 50%; display: block; }
+  #b .opt span:last-child { margin-left: auto; font-size: 11px; }
+  #b .counter { position: absolute; right: 48px; top: 50%; transform: translateY(-50%); z-index: 2; font-size: 11px; letter-spacing: .3em; color: #6d665d; writing-mode: vertical-rl; }
+
+  /* C — Editorial split */
+  #c { display: grid; grid-template-columns: 1fr 1fr; color: #1d1b18; }
+  #c .txt { background: #f4f1ec; padding: 0 64px; display: flex; flex-direction: column; justify-content: center; position: relative; }
+  #c .txt nav { position: absolute; padding: 28px 64px; }
+  #c .num { font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: #8a8378; margin-bottom: 30px; }
+  #c h1 { font-size: clamp(56px, 6.5vw, 108px); line-height: .92; margin-bottom: 36px; }
+  #c h1 em { font-style: italic; }
+  #c p { max-width: 380px; font-size: 15px; line-height: 1.75; color: #5b554c; margin-bottom: 40px; }
+  #c .row { display: flex; align-items: center; gap: 40px; }
+  #c .btn { background: #1d1b18; color: #f4f1ec; }
+  #c .price { font-family: 'Cormorant Garamond', serif; font-size: 28px; }
+  #c .stage { position: relative; transition: background-color .9s ease; }
+  #c .stage canvas { position: absolute; inset: 0; }
+  #c .stage .swatches { position: absolute; bottom: 48px; left: 0; right: 0; display: flex; justify-content: center; gap: 22px; z-index: 2; color: #fff; }
+  #c .stage .cname { position: absolute; top: 34px; right: 48px; z-index: 2; color: rgba(255,255,255,.85); font-size: 11px; letter-spacing: .3em; text-transform: uppercase; }
+  #c .hint { position: absolute; bottom: 52px; right: 48px; z-index: 2; color: rgba(255,255,255,.6); font-size: 10px; letter-spacing: .25em; text-transform: uppercase; }
+</style>
+</head>
+<body>
+
+<!-- ============ A: ATELIER ============ -->
+<section id="a">
+  <div class="label">Variant A — Atelier (licht, gecentreerd)</div>
+  <nav><div class="links"><span>Collectie</span><span>Verhaal</span></div><div class="logo">Ooste</div><div class="links"><span>Contact</span><span>Tas (0)</span></div></nav>
+  <h1 class="serif">Minder dragen,<br><em>beter</em> dragen.</h1>
+  <canvas class="three" data-hero="a"></canvas>
+  <div class="center">
+    <div class="name" data-name>Cognac</div>
+    <div class="swatches" data-swatches></div>
+    <a class="btn" href="#">Ontdek — € 79</a>
+  </div>
+</section>
+
+<!-- ============ B: NOIR ============ -->
+<section id="b">
+  <div class="label">Variant B — Noir (donker, spotlight)</div>
+  <nav><div class="logo">Ooste</div><div class="links"><span>Collectie</span><span>Verhaal</span><span>Tas (0)</span></div></nav>
+  <canvas class="three" data-hero="b"></canvas>
+  <div class="left">
+    <div class="eyebrow">Handgemaakt · Amsterdam</div>
+    <h1 class="serif">De essentie<br>van je zak.</h1>
+    <p>Eén pasjeshouder. Zes pasjes. Niets meer dan nodig.</p>
+    <a class="btn" href="#">Bekijk collectie</a>
+  </div>
+  <div class="right" data-list></div>
+</section>
+
+<!-- ============ C: EDITORIAL SPLIT ============ -->
+<section id="c">
+  <div class="label">Variant C — Editorial split (kleur vult het vlak)</div>
+  <div class="txt">
+    <nav><div class="logo">Ooste</div></nav>
+    <div class="num">N° 01 — De pasjeshouder</div>
+    <h1 class="serif">Stil<br><em>vakmanschap.</em></h1>
+    <p>Volnerf leer, met de hand afgewerkt. Gemaakt om jaren mee te gaan en mooier te worden met de tijd.</p>
+    <div class="row"><a class="btn" href="#">In winkelmand</a><span class="price">€ 79</span></div>
+  </div>
+  <div class="stage" data-stage>
+    <div class="cname" data-name>Cognac</div>
+    <canvas class="three" data-hero="c"></canvas>
+    <div class="swatches" data-swatches></div>
+    <div class="hint">Sleep om te draaien</div>
+  </div>
+</section>
+
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+// ?only=b toont één variant (handig voor screenshots)
+const only = new URLSearchParams(location.search).get('only');
+if (only) document.querySelectorAll('section').forEach(s => { if (s.id !== only) s.remove(); });
+
+// Placeholder-kleuren: vervangen zodra we Daans echte drie kleuren weten
+const COLORS = [
+  { name: 'Noir',   hex: '#1c1a19', stage: '#2a2826', price: '€ 79' },
+  { name: 'Cognac', hex: '#8a4a24', stage: '#a8673f', price: '€ 79' },
+  { name: 'Salie',  hex: '#77826a', stage: '#8e9a81', price: '€ 79' },
+];
+
+function makeHolder() {
+  const g = new THREE.Group();
+  const mat = new THREE.MeshPhysicalMaterial({ color: COLORS[1].hex, roughness: .62, sheen: .6, sheenRoughness: .8, clearcoat: .15, clearcoatRoughness: .7 });
+  // twee lederen panelen met een kleine ruimte ertussen
+  const W = 2.0, H = 3.1, T = 0.06;
+  const back = new THREE.Mesh(new RoundedBoxGeometry(W, H, T, 6, .06), mat);
+  back.position.z = -0.06;
+  // voorpaneel lager met duimuitsparing-effect (iets korter)
+  const front = new THREE.Mesh(new RoundedBoxGeometry(W, H - .35, T, 6, .06), mat);
+  front.position.set(0, -.175, .06);
+  // naad/stiksel als dunne lijn
+  const stitchMat = new THREE.MeshStandardMaterial({ color: '#d9cfc0', roughness: .9 });
+  const stitch = new THREE.Mesh(new RoundedBoxGeometry(W - .14, H - .5, .002, 2, .04), stitchMat);
+  stitch.position.set(0, -.175, .092);
+  stitch.scale.set(1, 1, 1);
+  const inner = new THREE.Mesh(new RoundedBoxGeometry(W - .12, H - .47, .004, 2, .04), mat);
+  inner.position.set(0, -.175, .093);
+  // pasjes die eruit steken
+  const cardCols = ['#e8e4dc', '#c9b27c', '#2f3b52'];
+  cardCols.forEach((c, i) => {
+    const card = new THREE.Mesh(new RoundedBoxGeometry(1.7, 2.6, .012, 2, .006),
+      new THREE.MeshStandardMaterial({ color: c, roughness: .35, metalness: i === 1 ? .6 : .05 }));
+    card.position.set(0, .05 + i * .11, -.01 + i * .018);
+    g.add(card);
+  });
+  // geembosst logo
+  const cv = document.createElement('canvas'); cv.width = 512; cv.height = 128;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = 'rgba(255,255,255,.0)'; ctx.fillRect(0,0,512,128);
+  ctx.font = '300 64px "Cormorant Garamond", serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = 'rgba(255,240,220,.55)';
+  ctx.letterSpacing = '22px';
+  ctx.fillText('OOSTE', 268, 64);
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+  const logo = new THREE.Mesh(new THREE.PlaneGeometry(1.1, .275), new THREE.MeshBasicMaterial({ map: tex, transparent: true }));
+  logo.position.set(0, -1.15, .095);
+  g.add(back, front, stitch, inner, logo);
+  g.userData.mat = mat;
+  g.userData.logoTex = { tex, ctx, cv };
+  return g;
+}
+
+function hero(canvas, opts = {}) {
+  const parent = canvas.parentElement;
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = opts.exposure ?? 1;
+  renderer.shadowMap.enabled = true;
+  const scene = new THREE.Scene();
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), .04).texture;
+  const cam = new THREE.PerspectiveCamera(30, 1, .1, 100);
+  cam.position.set(0, .2, opts.dist ?? 9);
+
+  const key = new THREE.DirectionalLight('#fff4e6', opts.key ?? 2);
+  key.position.set(3, 4, 5); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 8;
+  Object.assign(key.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8 });
+  scene.add(key);
+  if (opts.spot) {
+    const s = new THREE.SpotLight('#fff', 60, 20, .35, .6);
+    s.position.set(0, 7, 3); s.target.position.set(0, 0, 0);
+    scene.add(s, s.target);
+    scene.environmentIntensity = .35;
+  }
+  const holder = makeHolder();
+  holder.traverse(o => { if (o.isMesh) { o.castShadow = true; } });
+  holder.position.x = opts.x ?? 0;
+  holder.position.y = opts.y ?? 0;
+  scene.add(holder);
+  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(10, 10), new THREE.ShadowMaterial({ opacity: opts.shadow ?? .12 }));
+  shadow.rotation.x = -Math.PI / 2; shadow.position.y = (opts.y ?? 0) - 1.9; shadow.receiveShadow = true;
+  scene.add(shadow);
+
+  // draaien + slepen
+  let rotY = .4, vel = 0, dragging = false, lastX = 0;
+  canvas.addEventListener('pointerdown', e => { dragging = true; lastX = e.clientX; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', e => { if (!dragging) return; vel = (e.clientX - lastX) * .01; rotY += vel; lastX = e.clientX; });
+  canvas.addEventListener('pointerup', () => dragging = false);
+
+  const target = new THREE.Color(COLORS[1].hex);
+  function setColor(i) { target.set(COLORS[i].hex); }
+
+  function resize() {
+    const w = parent.clientWidth, h = parent.clientHeight;
+    renderer.setSize(w, h, false); canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
+    cam.aspect = w / h; cam.updateProjectionMatrix();
+  }
+  addEventListener('resize', resize); resize();
+
+  const clock = new THREE.Clock();
+  renderer.setAnimationLoop(() => {
+    const dt = clock.getDelta(), t = clock.elapsedTime;
+    if (!dragging) { vel *= .94; rotY += vel + dt * .45; }
+    holder.rotation.y = rotY;
+    holder.rotation.x = Math.sin(t * .6) * .05 - .05;
+    holder.position.y = (opts.y ?? 0) + Math.sin(t * .9) * .06;
+    holder.userData.mat.color.lerp(target, .06);
+    renderer.render(scene, cam);
+  });
+  document.fonts.ready.then(() => {
+    const { ctx, tex } = holder.userData.logoTex;
+    ctx.clearRect(0, 0, 512, 128); ctx.fillText('OOSTE', 268, 64); tex.needsUpdate = true;
+  });
+  return { setColor };
+}
+
+function swatches(root, onPick, start = 1) {
+  const wrap = root.querySelector('[data-swatches]');
+  const name = root.querySelector('[data-name]');
+  COLORS.forEach((c, i) => {
+    const s = document.createElement('div');
+    s.className = 'swatch' + (i === start ? ' active' : '');
+    s.style.background = c.hex; s.title = c.name;
+    s.onclick = () => { wrap.querySelectorAll('.swatch').forEach(x => x.classList.remove('active')); s.classList.add('active'); if (name) name.textContent = c.name; onPick(i); };
+    wrap.appendChild(s);
+  });
+}
+
+// A
+const A = document.getElementById('a');
+if (A) {
+const ha = hero(A.querySelector('canvas'), { dist: 10.5, y: -.2, shadow: .1 });
+swatches(A, i => ha.setColor(i));
+}
+
+// B
+const B = document.getElementById('b');
+if (B) {
+const hb = hero(B.querySelector('canvas'), { dist: 8.5, spot: true, key: .6, shadow: .5, exposure: 1.1 });
+const list = B.querySelector('[data-list]');
+COLORS.forEach((c, i) => {
+  const o = document.createElement('div');
+  o.className = 'opt' + (i === 1 ? ' active' : '');
+  o.innerHTML = `<i style="background:${c.hex};outline:1px solid #333;outline-offset:3px"></i><span>${c.name}</span><span>${c.price}</span>`;
+  o.onclick = () => { list.querySelectorAll('.opt').forEach(x => x.classList.remove('active')); o.classList.add('active'); hb.setColor(i); };
+  list.appendChild(o);
+});
+}
+
+// C
+const C = document.getElementById('c');
+if (C) {
+const stage = C.querySelector('[data-stage]');
+stage.style.backgroundColor = COLORS[1].stage;
+const hc = hero(stage.querySelector('canvas'), { dist: 9, shadow: .25 });
+swatches(stage, i => { hc.setColor(i); stage.style.backgroundColor = COLORS[i].stage; });
+}
+</script>
+</body>
+</html>

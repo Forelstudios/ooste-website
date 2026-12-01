@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oosté — keuzesheet navbar & achtergrond</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Pinyon+Script&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --ink: #1d1b18; --mute: #8a8378; --cream: #f3ece0; --gold: #b8935a; }
+  body { font-family: Inter, sans-serif; font-weight: 300; color: var(--ink); background: #f5f2ed; -webkit-font-smoothing: antialiased; }
+  .page { max-width: 1320px; margin: 0 auto; padding: 72px 40px 120px; }
+  header.top { text-align: center; margin-bottom: 88px; }
+  header.top .k { font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: var(--mute); }
+  header.top h1 { font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: 54px; margin: 14px 0 16px; }
+  header.top p { font-size: 14px; line-height: 1.7; color: #5d574e; max-width: 560px; margin: 0 auto; }
+  header.top b { font-weight: 500; color: var(--ink); }
+
+  .sec { margin-top: 40px; }
+  .sec > h2 { display: flex; align-items: baseline; gap: 18px; font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: 40px; padding-bottom: 18px; border-bottom: 1px solid rgba(29,27,24,.15); margin-bottom: 48px; }
+  .sec > h2 span { font-family: Inter; font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: var(--mute); }
+  .sec > p.intro { font-size: 13px; line-height: 1.7; color: #5d574e; margin: -30px 0 48px; max-width: 720px; }
+
+  .var { margin-bottom: 96px; }
+  .var-head { display: grid; grid-template-columns: 64px 1fr; gap: 0 20px; margin-bottom: 22px; align-items: baseline; }
+  .var-head .n { font-family: 'Cormorant Garamond', serif; font-size: 56px; line-height: .8; font-weight: 300; font-variant-numeric: lining-nums; }
+  .var-head h3 { font-family: 'Cormorant Garamond', serif; font-weight: 400; font-size: 28px; }
+  .var-head p { grid-column: 2; font-size: 13px; line-height: 1.6; color: #5d574e; max-width: 760px; margin-top: 4px; }
+  .var-head .pill { font-family: Inter; font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--mute); border: 1px solid rgba(29,27,24,.2); border-radius: 99px; padding: 3px 9px; margin-left: 10px; vertical-align: 4px; }
+
+  /* frames: een vaste "echte" schermmaat die naar de cel geschaald wordt */
+  .row { display: grid; gap: 18px; }
+  .row.desk { grid-template-columns: 1fr 1fr; }
+  .row.mob { grid-template-columns: repeat(3, minmax(0, 220px)); margin-top: 22px; justify-content: start; gap: 28px; }
+  figure { min-width: 0; }
+  figcaption { font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--mute); margin-top: 10px; }
+  .frame { position: relative; overflow: hidden; background: #ddd; box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 12px 30px -12px rgba(60,40,20,.25); }
+  .frame.d { aspect-ratio: 1440 / 900; border-radius: 6px; }
+  .frame.m { aspect-ratio: 390 / 844; border-radius: 22px; outline: 6px solid #1d1b18; margin: 6px; }
+  .frame.strip { aspect-ratio: 1440 / 130; border-radius: 6px; }
+  .frame.strip .stage { width: 1440px; height: 130px; }
+  .frame.strip img.bg { height: 900px; object-fit: fill; }
+  .row.desk figure.full { grid-column: 1 / -1; }
+  .stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; transform: scale(var(--s, .4)); overflow: hidden; font-family: Inter, sans-serif; font-weight: 300; color: var(--ink); }
+  .frame.d .stage { width: 1440px; height: 900px; }
+  .frame.m .stage { width: 390px; height: 844px; }
+  .stage > img.bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .stage nav { position: absolute; left: 0; right: 0; top: 0; z-index: 2; }
+  .stage .links { display: flex; gap: 36px; }
+  .stage .logo { font-family: 'Cormorant Garamond', serif; font-weight: 400; }
+  .ham { width: 22px; height: 9px; position: relative; display: inline-block; }
+  .ham::before, .ham::after { content: ''; position: absolute; left: 0; right: 0; height: 1px; background: currentColor; }
+  .ham::before { top: 0; } .ham::after { bottom: 0; }
+  .x { width: 20px; height: 20px; position: relative; display: inline-block; }
+  .x::before, .x::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: currentColor; transform: rotate(45deg); }
+  .x::after { transform: rotate(-45deg); }
+  svg.bag, svg.eye { display: block; fill: none; stroke: currentColor; }
+  .cnt { font-size: 10px; letter-spacing: .05em; }
+
+  /* ---------- 1 · Glas ---------- */
+  .v1 nav { display: flex; justify-content: space-between; align-items: center; padding: 28px 48px; font-size: 12px; letter-spacing: .18em; text-transform: uppercase; transition: all .4s; }
+  .v1 .logo { font-size: 26px; letter-spacing: .35em; margin-right: -.35em; }
+  .v1.on nav { padding: 18px 48px; background: rgba(247,242,234,.84); -webkit-backdrop-filter: blur(22px) saturate(1.3); backdrop-filter: blur(22px) saturate(1.3); box-shadow: 0 1px 0 rgba(29,27,24,.07); }
+  .v1.mob nav { padding: 18px 22px; font-size: 11px; }
+  .v1.mob.on nav { padding: 14px 22px; }
+  .v1.mob .logo { font-size: 22px; }
+  .v1.mob nav > * { flex: 1; } .v1.mob nav > .logo { flex: none; } .v1.mob nav > .r { display: flex; justify-content: flex-end; align-items: center; gap: 6px; }
+  .v1 .sheet { position: absolute; inset: 0; z-index: 1; background: rgba(247,242,234,.82); -webkit-backdrop-filter: blur(26px) saturate(1.2); backdrop-filter: blur(26px) saturate(1.2); padding: 130px 30px 40px; display: flex; flex-direction: column; }
+  .v1 .sheet a { font-family: 'Cormorant Garamond', serif; font-size: 40px; font-weight: 300; line-height: 1.35; color: var(--ink); text-decoration: none; border-bottom: 1px solid rgba(29,27,24,.1); padding: 6px 0; }
+  .v1 .sheet .foot { margin-top: auto; font-size: 10px; letter-spacing: .25em; text-transform: uppercase; color: var(--mute); display: flex; justify-content: space-between; }
+
+  /* ---------- 2 · Zwevende pil ---------- */
+  .v2 nav { display: flex; justify-content: center; padding-top: 22px; }
+  .v2 .cap { display: flex; align-items: center; gap: 34px; padding: 8px 12px 8px 30px; border-radius: 999px; background: rgba(250,247,241,.72); -webkit-backdrop-filter: blur(20px) saturate(1.3); backdrop-filter: blur(20px) saturate(1.3); border: 1px solid rgba(255,255,255,.55); box-shadow: 0 10px 30px -14px rgba(40,20,10,.35); font-size: 11px; letter-spacing: .18em; text-transform: uppercase; }
+  .v2 .cap .logo { font-family: 'Pinyon Script', cursive; font-size: 34px; letter-spacing: 0; text-transform: none; padding: 0 18px; line-height: 1; color: #3b1414; }
+  .v2 .cap .bagbtn { display: flex; align-items: center; gap: 8px; background: var(--ink); color: var(--cream); border-radius: 99px; padding: 11px 16px; }
+  .v2.mob nav { padding: 14px 14px 0; }
+  .v2.mob .cap { width: 100%; justify-content: space-between; padding: 6px 6px 6px 20px; gap: 0; }
+  .v2.mob .cap .logo { font-size: 30px; padding: 0; }
+  .v2.mob .cap .bagbtn { padding: 10px 13px; }
+  .v2 .card { position: absolute; left: 14px; right: 14px; top: 76px; z-index: 2; border-radius: 28px; background: rgba(250,247,241,.86); -webkit-backdrop-filter: blur(24px) saturate(1.3); backdrop-filter: blur(24px) saturate(1.3); border: 1px solid rgba(255,255,255,.6); box-shadow: 0 24px 50px -20px rgba(40,20,10,.45); padding: 14px 24px 24px; }
+  .v2 .card a { display: flex; justify-content: space-between; align-items: center; font-size: 12px; letter-spacing: .22em; text-transform: uppercase; color: var(--ink); text-decoration: none; padding: 18px 0; border-bottom: 1px solid rgba(29,27,24,.08); }
+  .v2 .card a::after { content: '→'; letter-spacing: 0; color: var(--mute); }
+  .v2 .card .sw { display: flex; gap: 10px; padding-top: 20px; align-items: center; font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--mute); }
+  .v2 .card .sw i { width: 18px; height: 18px; border-radius: 50%; display: inline-block; box-shadow: inset 0 0 0 2px rgba(255,255,255,.4); }
+  .v2 .dim { position: absolute; inset: 0; z-index: 1; background: rgba(29,20,15,.18); }
+
+  /* ---------- 3 · Minimaal (blend) ---------- */
+  .v3 nav { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 30px 48px; font-size: 11px; letter-spacing: .25em; text-transform: uppercase; }
+  .v3 .lt { color: #f6efe4; text-shadow: 0 0 14px rgba(20,8,5,.35); }
+  .v3 .lt svg { filter: drop-shadow(0 0 6px rgba(20,8,5,.35)); }
+  .v3 nav .l { display: flex; align-items: center; gap: 14px; }
+  .v3 nav .r { display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
+  .v3 .logo { font-size: 28px; letter-spacing: .45em; margin-right: -.45em; }
+  .v3.mob nav { padding: 22px 22px; }
+  .v3.mob .logo { font-size: 22px; letter-spacing: .4em; margin-right: -.4em; }
+  .v3 .over { position: absolute; inset: 0; z-index: 3; background: #1d1b18; color: var(--cream); padding: 22px; display: flex; flex-direction: column; }
+  .v3 .over .bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+  .v3 .over .bar .r { justify-self: end; }
+  .v3 .over .logo { font-size: 22px; letter-spacing: .4em; margin-right: -.4em; }
+  .v3 .over ul { list-style: none; margin-top: 120px; }
+  .v3 .over li { font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 300; font-size: 48px; line-height: 1.25; display: flex; align-items: baseline; gap: 16px; }
+  .v3 .over li small { font-family: Inter; font-style: normal; font-size: 10px; letter-spacing: .2em; color: rgba(243,236,224,.45); }
+  .v3 .over .foot { margin-top: auto; display: flex; justify-content: space-between; font-size: 10px; letter-spacing: .25em; text-transform: uppercase; color: rgba(243,236,224,.5); }
+
+  /* ---------- 4 · Embleem + donkere band ---------- */
+  .v4 nav { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 22px 48px; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; transition: all .4s; }
+  .v4 nav .r { justify-self: end; }
+  .v4 .mark { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .v4 .mark svg { color: var(--gold); }
+  .v4 .logo { font-size: 19px; letter-spacing: .5em; margin-right: -.5em; }
+  .v4.on nav { background: rgba(26,22,19,.82); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); color: var(--cream); padding: 14px 48px; }
+  .v4.on nav .mark { flex-direction: row; gap: 14px; }
+  .v4.mob nav { padding: 16px 22px; }
+  .v4.mob.on nav { padding: 12px 22px; }
+  .v4 .over { position: absolute; inset: 0; z-index: 3; background: radial-gradient(120% 70% at 50% 0%, #2c2520, #16130f 70%); color: var(--cream); padding: 16px 22px 30px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .v4 .over .bar { width: 100%; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+  .v4 .over .bar .r { justify-self: end; }
+  .v4 .over .big { color: var(--gold); margin: 90px 0 40px; }
+  .v4 .over a { font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: 36px; line-height: 1.6; color: var(--cream); text-decoration: none; }
+  .v4 .over .rule { width: 28px; height: 1px; background: var(--gold); opacity: .7; margin: 30px 0; }
+  .v4 .over .script { font-family: 'Pinyon Script', cursive; font-size: 26px; color: var(--gold); }
+  .v4 .over .foot { margin-top: auto; font-size: 10px; letter-spacing: .25em; text-transform: uppercase; color: rgba(243,236,224,.45); }
+
+  /* ================= B. achtergronden ================= */
+  .bgs { display: grid; grid-template-columns: 1fr 1fr; gap: 56px 28px; }
+  .bgs .var { margin: 0; }
+  .bgs .var.wide { grid-column: 1 / -1; }
+  .tile { position: relative; aspect-ratio: 16 / 10; border-radius: 6px; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 12px 30px -12px rgba(60,40,20,.25); isolation: isolate; }
+  .var.wide .tile { aspect-ratio: 21 / 9; }
+  .tile::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: .05; mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .3  0 0 0 0 .25  0 0 0 0 .2  0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+  .tile .prod { position: absolute; z-index: 2; left: 50%; top: 52%; width: 40%; transform: translate(-50%, -50%) perspective(1400px) rotateX(10deg) rotateZ(-4deg); filter: drop-shadow(0 2px 2px rgba(40,10,5,.25)) drop-shadow(0 34px 34px rgba(60,30,15,.28)); }
+  .var.wide .tile .prod { width: 29%; }
+  .tile .tnav { position: absolute; z-index: 2; top: 5.5%; left: 0; right: 0; text-align: center; font-family: 'Cormorant Garamond', serif; font-size: 18px; letter-spacing: .35em; color: var(--ink); opacity: .85; }
+  .tile .tag { position: absolute; z-index: 2; right: 14px; bottom: 12px; font-size: 9px; letter-spacing: .22em; text-transform: uppercase; color: rgba(29,27,24,.45); }
+  .tile .sw { position: absolute; z-index: 3; left: 14px; bottom: 12px; display: flex; gap: 8px; }
+  .tile .sw button { width: 18px; height: 18px; border-radius: 50%; border: 0; cursor: pointer; box-shadow: 0 0 0 1px rgba(255,255,255,.7), 0 0 0 2px rgba(29,27,24,.0); }
+  .tile .sw button.act { box-shadow: 0 0 0 2px #fff, 0 0 0 3px rgba(29,27,24,.5); }
+
+  .b1 { background: linear-gradient(180deg, #f7f2ea 0%, #efe7da 55%, #e4d8c5 100%); }
+  .b2 { background: radial-gradient(60% 70% at 50% 42%, #fffdf9 0%, rgba(255,253,249,0) 70%), radial-gradient(140% 120% at 50% 100%, #efe7dc 0%, #f7f4ef 60%); }
+  .b3 { background: radial-gradient(55% 65% at 50% 40%, #f6f5f2 0%, rgba(246,245,242,0) 75%), linear-gradient(170deg, #eceae5 0%, #dedad3 100%); }
+  .b4 { --t1: #f6eeeb; --t2: #e8d9d4; background: radial-gradient(55% 65% at 50% 40%, #fbf8f6 0%, rgba(251,248,246,0) 75%), linear-gradient(180deg, var(--t1) 0%, var(--t2) 100%); transition: --t1 .6s, --t2 .6s; }
+  .b5 { background: #f1eadf; }
+  .b5 .blob { position: absolute; z-index: 0; border-radius: 50%; filter: blur(70px); will-change: transform; }
+  .b5 .blob.a { width: 70%; height: 90%; left: -10%; top: -20%; background: #e6dbc9; animation: driftA 38s ease-in-out infinite alternate; }
+  .b5 .blob.b { width: 60%; height: 80%; right: -12%; bottom: -25%; background: #ddd0bc; animation: driftB 46s ease-in-out infinite alternate; }
+  .b5 .blob.c { width: 55%; height: 75%; left: 22%; top: 10%; background: #fbf7f0; animation: driftC 30s ease-in-out infinite alternate; }
+  @keyframes driftA { to { transform: translate(18%, 14%) scale(1.15); } }
+  @keyframes driftB { to { transform: translate(-22%, -12%) scale(.9); } }
+  @keyframes driftC { 0% { transform: translate(-6%, 2%); } 100% { transform: translate(8%, -6%) scale(1.1); } }
+  @property --t1 { syntax: '<color>'; inherits: false; initial-value: #f6eeeb; }
+  @property --t2 { syntax: '<color>'; inherits: false; initial-value: #e8d9d4; }
+  @media (prefers-reduced-motion: reduce) { .b5 .blob { animation: none; } }
+
+  .note { margin-top: 70px; padding-top: 24px; border-top: 1px solid rgba(29,27,24,.15); font-size: 12px; line-height: 1.7; color: var(--mute); }
+
+  @media (max-width: 800px) {
+    .page { padding: 48px 18px 80px; }
+    header.top h1 { font-size: 38px; }
+    .row.desk, .bgs { grid-template-columns: 1fr; }
+    .row.mob { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .frame.m { outline-width: 4px; border-radius: 14px; margin: 4px; }
+    .var-head { grid-template-columns: 44px 1fr; }
+    .var-head .n { font-size: 40px; }
+    .var.wide .tile { aspect-ratio: 16 / 10; }
+    .var.wide .tile .prod { width: 40%; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <div class="k">Oosté · keuzesheet</div>
+    <h1>Navigatie &amp; achtergrond</h1>
+    <p>Kies één navbar en één achtergrond en noem de nummers, bijvoorbeeld <b>“navbar 2, achtergrond 3”</b>. Combinaties mogen ook: “navbar 1 maar met het script-logo van 2”.</p>
+  </header>
+
+  <!-- ================= A ================= -->
+  <section class="sec">
+    <h2>A. Navbar <span>4 varianten</span></h2>
+    <p class="intro">Elke variant staat op een echte schermafbeelding van de site: links bovenaan de pagina (licht), rechts ingezoomd op het leer — daar wordt de huidige navbar onleesbaar. Daaronder mobiel: dicht op licht, dicht op leer, en met het menu open.</p>
+    <div id="navvars"></div>
+  </section>
+
+  <!-- ================= B ================= -->
+  <section class="sec" style="margin-top: 40px">
+    <h2>B. Achtergrond <span>5 varianten</span></h2>
+    <p class="intro">Allemaal clean met een zachte gradient en een vleugje korrel (tegen strepen in de overgang). Nummer 5 beweegt echt, heel traag — kijk er een paar seconden naar.</p>
+    <div class="bgs">
+      <div class="var">
+        <div class="var-head"><div class="n">1</div><h3>Crème → zand <span class="pill">statisch</span></h3><p>Rustige verticale overgang van licht crème bovenin naar warm zand onderin. Klassiek en het dichtst bij de huidige sfeer.</p></div>
+        <div class="tile b1"><div class="tnav">OOSTÉ</div><img class="prod" src="bg-product-bordeaux.webp" alt=""><div class="tag">Achtergrond 1</div></div>
+      </div>
+      <div class="var">
+        <div class="var-head"><div class="n">2</div><h3>Bijna wit, warm licht <span class="pill">statisch</span></h3><p>Vrijwel wit met een heel zacht warm lichtvlak achter het product. Het schoonst en meest “galerie”.</p></div>
+        <div class="tile b2"><div class="tnav">OOSTÉ</div><img class="prod" src="bg-product-bordeaux.webp" alt=""><div class="tag">Achtergrond 2</div></div>
+      </div>
+      <div class="var">
+        <div class="var-head"><div class="n">3</div><h3>Koele steen <span class="pill">statisch</span></h3><p>Greige zoals natuursteen; koeler en moderner, waardoor het warme leer en het goud er extra uitspringen.</p></div>
+        <div class="tile b3"><div class="tnav">OOSTÉ</div><img class="prod" src="bg-product-bordeaux.webp" alt=""><div class="tag">Achtergrond 3</div></div>
+      </div>
+      <div class="var">
+        <div class="var-head"><div class="n">4</div><h3>Tint van het leer <span class="pill">statisch</span></h3><p>Een heel lichte waas van de gekozen leerkleur; wisselt mee als de klant een andere kleur kiest (probeer de bolletjes).</p></div>
+        <div class="tile b4" id="b4"><div class="tnav">OOSTÉ</div><img class="prod" src="bg-product-bordeaux.webp" alt="">
+          <div class="sw"><button class="act" style="background:#5b1a1a" data-t="#f6eeeb,#e8d9d4"></button><button style="background:#1f3a2b" data-t="#eff2ee,#dbe2db"></button><button style="background:#1b2236" data-t="#eff0f3,#dcdee6"></button></div>
+          <div class="tag">Achtergrond 4</div></div>
+      </div>
+      <div class="var wide">
+        <div class="var-head"><div class="n">5</div><h3>Zacht bewegend crème <span class="pill">beweegt</span></h3><p>Zelfde palet als nu, maar rustiger: drie grote vage lichtvlekken die in 30–45 seconden heen en weer drijven. Je merkt het pas als je even kijkt.</p></div>
+        <div class="tile b5"><div class="blob a"></div><div class="blob b"></div><div class="blob c"></div><div class="tnav">OOSTÉ</div><img class="prod" src="bg-product-bordeaux.webp" alt=""><div class="tag">Achtergrond 5</div></div>
+      </div>
+    </div>
+    <p class="note">Productfoto in deel B is een uitgeknipte foto (geen 3D-model), alleen om de sfeer te beoordelen. In de site wordt de gekozen achtergrond in de bestaande 3D-scene nagebouwd.</p>
+  </section>
+</div>
+
+<script>
+const BG = { licht: 'nav-bg-licht.jpg', leer: 'nav-bg-leer.jpg', navy: 'nav-bg-leer-navy.jpg' };
+const bag = (s = 18) => `<svg class="bag" width="${s}" height="${s}" viewBox="0 0 24 24" stroke-width="1.2"><path d="M5 8h14l-1 13H6z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>`;
+const eye = (w = 30, sw = 1.3) => `<svg class="eye" width="${w}" height="${w * .5}" viewBox="0 0 40 20" stroke-width="${sw}"><path d="M2 10 Q20 -4 38 10 Q20 24 2 10 Z"/><circle cx="20" cy="10" r="4.2"/></svg>`;
+
+// per variant: html voor nav per apparaat/staat. st: 'top' | 'on' | 'open'
+const V = [
+  { n: 1, name: 'Glas', tag: 'aanrader',
+    txt: 'Indeling blijft zoals nu. Bovenaan is de balk onzichtbaar; zodra je scrolt of inzoomt verschijnt er een matglazen crème balk achter, zodat de tekst altijd op licht staat.',
+    desk: st => `<nav><div class="links"><span>Collectie</span><span>Verhaal</span></div><div class="logo">OOSTÉ</div><div class="links"><span>Contact</span><span>Tas (0)</span></div></nav>`,
+    mob: st => st === 'open'
+      ? `<nav><span><i class="x"></i></span><div class="logo">OOSTÉ</div><span class="r">${bag()}<span class="cnt">0</span></span></nav>
+         <div class="sheet"><a>Collectie</a><a>Verhaal</a><a>Contact</a><a>Tas (0)</a><div class="foot"><span>Instagram</span><span>NL / EN</span></div></div>`
+      : `<nav><span><i class="ham"></i></span><div class="logo">OOSTÉ</div><span class="r">${bag()}<span class="cnt">0</span></span></nav>`,
+    deskStates: ['top', 'on'], mobStates: ['top', 'on', 'open'] },
+  { n: 2, name: 'Zwevende pil', tag: '',
+    txt: 'Een losse, afgeronde capsule van matglas die over alles heen zweeft, met “Oosté” in het script van het product. Altijd leesbaar, voelt als een sieraad.',
+    desk: st => `<nav><div class="cap"><span>Collectie</span><span>Verhaal</span><span class="logo">Oosté</span><span>Contact</span><span class="bagbtn">${bag(14)}<span>Tas · 0</span></span></div></nav>`,
+    mob: st => `<nav><div class="cap"><span>${st === 'open' ? '<i class="x" style="width:16px;height:16px"></i>' : '<i class="ham"></i>'}</span><span class="logo">Oosté</span><span class="bagbtn">${bag(14)}<span class="cnt">0</span></span></div></nav>` +
+      (st === 'open' ? `<div class="dim"></div><div class="card"><a>Collectie</a><a>Verhaal</a><a>Contact</a><div class="sw"><i style="background:#5b1a1a"></i><i style="background:#1f3a2b"></i><i style="background:#1b2236"></i><span style="margin-left:6px">3 kleuren</span></div></div>` : ''),
+    deskStates: ['on', 'on'], mobStates: ['on', 'on', 'open'] },
+  { n: 3, name: 'Minimaal, past zich aan', tag: '',
+    txt: 'Alleen menu, logo en tas, zonder balk. Elk onderdeel kiest zelf donker of crème, afhankelijk van wat erachter zit — dus ook goed als het half over leer en half over crème valt. Het rustigst, maar leunt op slimme techniek.',
+    desk: st => `<nav><div class="l"><i class="ham"></i><span>Menu</span></div><div class="logo ${st === 'on' ? 'lt' : ''}">OOSTÉ</div><div class="r ${st === 'on' ? 'lt' : ''}">${bag()}<span>0</span></div></nav>`,
+    mob: st => st === 'open'
+      ? `<div class="over"><div class="bar"><span><i class="x"></i></span><div class="logo">OOSTÉ</div><span class="r">${bag()}</span></div>
+         <ul><li>Collectie <small>01</small></li><li>Verhaal <small>02</small></li><li>Contact <small>03</small></li></ul><div class="foot"><span>Instagram</span><span>Tas (0)</span></div></div>`
+      : `<nav class="${st === 'on' ? 'lt' : ''}"><div class="l"><i class="ham"></i></div><div class="logo">OOSTÉ</div><div class="r">${bag()}</div></nav>`,
+    deskStates: ['top', 'on'], mobStates: ['top', 'on', 'open'] },
+  { n: 4, name: 'Oog-embleem, donkere band', tag: '',
+    txt: 'Gecentreerd oog-embleem in goud boven de naam. Bovenaan transparant; bij scrollen schuift er een smalle, bijna zwarte band in met crème tekst — stoer contrast met het leer.',
+    desk: st => `<nav><div class="links"><span>Collectie</span><span>Verhaal</span></div><div class="mark">${eye(st === 'on' ? 26 : 34)}<div class="logo">OOSTÉ</div></div><div class="links r"><span>Contact</span><span>Tas (0)</span></div></nav>`,
+    mob: st => st === 'open'
+      ? `<div class="over"><div class="bar"><span><i class="x"></i></span><span></span><span class="r">${bag()}</span></div><div class="big">${eye(70, 1)}</div>
+         <a>Collectie</a><a>Verhaal</a><a>Contact</a><div class="rule"></div><div class="script">j’adore les accessoires</div><div class="foot">Tas (0)</div></div>`
+      : `<nav><span><i class="ham"></i></span><div class="mark">${eye(st === 'on' ? 22 : 26)}${st === 'on' ? '' : '<div class="logo" style="font-size:15px">OOSTÉ</div>'}</div><span class="r">${bag()}</span></nav>`,
+    deskStates: ['top', 'on'], mobStates: ['top', 'on', 'open'] },
+];
+
+const capD = { top: 'bovenaan · licht', on: 'gescrold · op het leer' };
+const frame = (kind, cls, bg, inner, cap) =>
+  `<figure><div class="frame ${kind}"><div class="stage ${cls}"><img class="bg" src="${bg}" alt="">${inner}</div></div><figcaption>${cap}</figcaption></figure>`;
+
+document.getElementById('navvars').innerHTML = V.map(v => {
+  const ds = v.deskStates, ms = v.mobStates;
+  const d1 = frame('d', `v${v.n} ${ds[0]}`, BG.licht, v.desk(ds[0]), 'Desktop · bovenaan, licht');
+  const d2 = frame('d', `v${v.n} ${ds[1]}`, BG.leer, v.desk(ds[1]), 'Desktop · ingezoomd op leer');
+  const st = `<figure class="full"><div class="frame strip"><div class="stage v${v.n} ${ds[1]}"><img class="bg" src="${BG.leer}" alt="">${v.desk(ds[1])}</div></div><figcaption>Uitvergroot · bovenrand op ware grootte, ingezoomd op leer</figcaption></figure>`;
+  const m1 = frame('m', `v${v.n} mob ${ms[0]}`, BG.licht, v.mob(ms[0]), 'Mobiel · licht');
+  const m2 = frame('m', `v${v.n} mob ${ms[1]}`, BG.navy, v.mob(ms[1]), 'Mobiel · op leer');
+  const m3 = frame('m', `v${v.n} mob ${ms[2]}`, BG.licht, v.mob(ms[2]), 'Mobiel · menu open');
+  return `<div class="var"><div class="var-head"><div class="n">${v.n}</div><h3>${v.name}${v.tag ? `<span class="pill">${v.tag}</span>` : ''}</h3><p>${v.txt}</p></div>
+    <div class="row desk">${d1}${d2}${st}</div><div class="row mob">${m1}${m2}${m3}</div></div>`;
+}).join('');
+
+// schaal elke "echte" schermmaat naar de cel
+const fit = () => document.querySelectorAll('.frame').forEach(f => {
+  const s = f.querySelector('.stage'); s.style.setProperty('--s', f.clientWidth / s.offsetWidth);
+});
+new ResizeObserver(fit).observe(document.body); fit();
+
+// achtergrond 4: tint wisselen
+document.querySelectorAll('#b4 .sw button').forEach(b => b.onclick = () => {
+  const [a, c] = b.dataset.t.split(','); const t = document.getElementById('b4');
+  t.style.setProperty('--t1', a); t.style.setProperty('--t2', c);
+  b.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('act', x === b));
+});
+</script>
+</body>
+</html>

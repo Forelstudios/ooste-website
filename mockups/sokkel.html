@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ooste — sokkel-hero</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<script type="importmap">
+{ "imports": {
+  "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+} }
+</script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Inter, sans-serif; font-weight: 300; color: #1d1b18; background: #efe9df; }
+  .scroll { height: 400vh; }
+  canvas { position: fixed; inset: 0; display: block; cursor: grab; }
+  canvas:active { cursor: grabbing; }
+  nav { position: fixed; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; padding: 28px 48px; z-index: 3; font-size: 12px; letter-spacing: .18em; text-transform: uppercase; }
+  nav .logo { font-family: 'Cormorant Garamond', serif; font-size: 26px; letter-spacing: .35em; }
+  nav .links { display: flex; gap: 36px; }
+  .ui { position: fixed; left: 0; right: 0; bottom: 48px; text-align: center; z-index: 2; transition: opacity .4s; }
+  .name { font-size: 12px; letter-spacing: .25em; text-transform: uppercase; margin-bottom: 18px; }
+  .swatches { display: flex; gap: 22px; justify-content: center; }
+  .swatch { width: 26px; height: 26px; border-radius: 50%; border: 1px solid rgba(0,0,0,.15); cursor: pointer; position: relative; }
+  .swatch::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 1px solid #1d1b18; opacity: 0; transition: opacity .3s; }
+  .swatch.active::after { opacity: 1; }
+  @media (max-width: 700px) { nav { padding: 22px 24px; } nav .links { display: none; } nav { justify-content: center; } .hint { display: none; } }
+  .hint { position: fixed; bottom: 52px; right: 48px; z-index: 2; font-size: 10px; letter-spacing: .25em; text-transform: uppercase; color: #8a8378; }
+</style>
+</head>
+<body>
+<nav><div class="links"><span>Collectie</span><span>Verhaal</span></div><div class="logo">OOSTE</div><div class="links"><span>Contact</span><span>Tas (0)</span></div></nav>
+<canvas></canvas>
+<div class="ui" data-ui><div class="name" data-name>Cognac</div><div class="swatches" data-swatches></div></div>
+<div class="hint" data-hint>Scroll ↓</div>
+<div class="scroll"></div>
+
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const q = new URLSearchParams(location.search);
+// Placeholder-kleuren tot we Daans echte drie weten
+const COLORS = [
+  { name: 'Noir',   hex: '#1c1a19' },
+  { name: 'Cognac', hex: '#8a4a24' },
+  { name: 'Salie',  hex: '#77826a' },
+];
+const ROOM = '#efe9df';
+
+// ---------- scene ----------
+const canvas = document.querySelector('canvas');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.VSMShadowMap;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(ROOM);
+scene.fog = new THREE.Fog(ROOM, 14, 34);   // vloer loopt naadloos over in de achtergrond
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture;
+scene.environmentIntensity = .7;
+const cam = new THREE.PerspectiveCamera(30, 1, .1, 100);
+
+const key = new THREE.DirectionalLight('#fff4e6', 2.2);
+key.position.set(4, 9, 6); key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 10; key.shadow.blurSamples = 16; key.shadow.bias = -.0005;
+Object.assign(key.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 1, far: 30 });
+scene.add(key, new THREE.HemisphereLight('#ffffff', '#d9cfc0', .5));
+
+// vloer
+const PH = 4.2, PD = 3.2;           // sokkelhoogte / -diepte; bovenkant op y=0. Breedte volgt het scherm.
+const CAM_D = 10;                   // vaste afstand camera → voorkant sokkel
+let PW = 3.2;
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshStandardMaterial({ color: ROOM, roughness: 1 }));
+floor.rotation.x = -Math.PI / 2; floor.position.y = -PH; floor.receiveShadow = true;
+scene.add(floor);
+
+// sokkel (gips/kalksteen)
+const plinthMat = new THREE.MeshStandardMaterial({ color: '#f3eee6', roughness: .95 });
+const plinth = new THREE.Mesh(undefined, plinthMat);
+plinth.position.y = -PH / 2; plinth.castShadow = plinth.receiveShadow = true;
+scene.add(plinth);
+
+// tekst op de voorkant (placeholder — verzin je zelf)
+const LINES = ['N° 01', 'Jouw tekst', 'hier.', 'Placeholder — verzin je zelf'];
+const tcv = document.createElement('canvas');
+const ttex = new THREE.CanvasTexture(tcv); ttex.colorSpace = THREE.SRGBColorSpace; ttex.anisotropy = 8;
+const front = new THREE.Mesh(undefined, new THREE.MeshStandardMaterial({ map: ttex, transparent: true, roughness: 1 }));
+front.position.set(0, -PH / 2, PD / 2 + .002);
+scene.add(front);
+function drawText() {
+  const px = 400;                                   // pixels per wereld-eenheid
+  tcv.width = Math.round(PW * px); tcv.height = Math.round(PH * px);
+  const c = tcv.getContext('2d'), cx = tcv.width / 2, cy = tcv.height / 2;
+  const s = Math.min(1, PW / 2.8);                    // smalle sokkel (telefoon) → kleinere letters
+  c.clearRect(0, 0, tcv.width, tcv.height);
+  c.textAlign = 'center'; c.fillStyle = 'rgba(60,50,40,.82)';
+  c.font = `500 ${22 * s + 8}px Inter`; c.letterSpacing = '10px'; c.fillText(LINES[0], cx, cy - 230 * s);
+  c.letterSpacing = '0px';
+  c.font = `300 ${150 * s}px "Cormorant Garamond"`; c.fillText(LINES[1], cx, cy - 40 * s);
+  c.font = `italic 300 ${150 * s}px "Cormorant Garamond"`; c.fillText(LINES[2], cx, cy + 110 * s);
+  c.font = `300 ${22 * s + 10}px Inter`; c.fillStyle = 'rgba(60,50,40,.6)'; c.fillText(LINES[3], cx, cy + 260 * s);
+  ttex.dispose(); ttex.needsUpdate = true;
+}
+document.fonts.ready.then(drawText);
+
+// desktop: sokkel = volle schermbreedte (loopt net over de rand). Telefoon: smaller blok.
+function sizePlinth() {
+  const visW = 2 * CAM_D * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * cam.aspect;
+  PW = cam.aspect >= 1 ? visW * 1.04 : visW * .82;
+  plinth.geometry?.dispose(); plinth.geometry = new RoundedBoxGeometry(PW, PH, PD, 4, .03);
+  front.geometry?.dispose(); front.geometry = new THREE.PlaneGeometry(PW, PH);
+  holder.scale.setScalar(Math.min(.8, PW * .3));
+  drawText();
+}
+
+// ---------- pasjeshouder ----------
+const holder = new THREE.Group();
+const leather = new THREE.MeshPhysicalMaterial({ color: COLORS[1].hex, roughness: .62, sheen: .6, sheenRoughness: .8, clearcoat: .15, clearcoatRoughness: .7 });
+{
+  const W = 2.0, H = 3.1, T = .06;
+  const back = new THREE.Mesh(new RoundedBoxGeometry(W, H, T, 6, .06), leather); back.position.z = -.06;
+  const fr = new THREE.Mesh(new RoundedBoxGeometry(W, H - .35, T, 6, .06), leather); fr.position.set(0, -.175, .06);
+  const stitch = new THREE.Mesh(new RoundedBoxGeometry(W - .14, H - .5, .002, 2, .04), new THREE.MeshStandardMaterial({ color: '#d9cfc0', roughness: .9 }));
+  stitch.position.set(0, -.175, .092);
+  const inner = new THREE.Mesh(new RoundedBoxGeometry(W - .12, H - .47, .004, 2, .04), leather); inner.position.set(0, -.175, .093);
+  ['#e8e4dc', '#c9b27c', '#2f3b52'].forEach((c, i) => {
+    const card = new THREE.Mesh(new RoundedBoxGeometry(1.7, 2.6, .012, 2, .006), new THREE.MeshStandardMaterial({ color: c, roughness: .35, metalness: i === 1 ? .6 : .05 }));
+    card.position.set(0, .05 + i * .11, -.01 + i * .018); holder.add(card);
+  });
+  const cv = document.createElement('canvas'); cv.width = 512; cv.height = 128;
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+  const draw = () => { const c = cv.getContext('2d'); c.clearRect(0,0,512,128); c.font = '300 64px "Cormorant Garamond"'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = 'rgba(255,240,220,.55)'; c.letterSpacing = '22px'; c.fillText('OOSTE', 268, 64); tex.needsUpdate = true; };
+  draw(); document.fonts.ready.then(draw);
+  const logo = new THREE.Mesh(new THREE.PlaneGeometry(1.1, .275), new THREE.MeshBasicMaterial({ map: tex, transparent: true })); logo.position.set(0, -1.15, .095);
+  holder.add(back, fr, stitch, inner, logo);
+  holder.traverse(o => { if (o.isMesh) o.castShadow = true; });
+}
+scene.add(holder);
+
+// ---------- kleur wisselen ----------
+const target = new THREE.Color(COLORS[1].hex);
+const wrap = document.querySelector('[data-swatches]'), nameEl = document.querySelector('[data-name]');
+COLORS.forEach((c, i) => {
+  const s = document.createElement('div');
+  s.className = 'swatch' + (i === 1 ? ' active' : ''); s.style.background = c.hex;
+  s.onclick = () => { wrap.querySelectorAll('.swatch').forEach(x => x.classList.remove('active')); s.classList.add('active'); nameEl.textContent = c.name; target.set(c.hex); };
+  wrap.appendChild(s);
+});
+
+// ---------- draaien met muis ----------
+let rotY = .4, vel = 0, dragging = false, lastX = 0;
+canvas.addEventListener('pointerdown', e => { dragging = true; lastX = e.clientX; });
+addEventListener('pointermove', e => { if (!dragging) return; vel = (e.clientX - lastX) * .01; rotY += vel; lastX = e.clientX; });
+addEventListener('pointerup', () => dragging = false);
+
+// ---------- scroll → camera ----------
+const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const lerp = (a, b, t) => a + (b - a) * t;
+let pSmooth = 0;
+function resize() { renderer.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); sizePlinth(); }
+addEventListener('resize', resize); resize();
+
+const forcedP = q.has('p') ? parseFloat(q.get('p')) : null;
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+  const dt = clock.getDelta(), t = clock.elapsedTime;
+  const p = forcedP ?? Math.min(1, scrollY / (document.body.scrollHeight - innerHeight));
+  pSmooth = forcedP ?? lerp(pSmooth, p, .08);
+  const e = ease(pSmooth);
+
+  // start: pasjeshouder in beeld; eind: sokkelvlak recht voor je
+  const ty = lerp(1.2, -PH / 2, e);           // waar de camera naar kijkt
+  const camY = lerp(1.9, -PH / 2, e);
+  cam.position.set(0, camY, PD / 2 + CAM_D);
+  cam.lookAt(0, ty, PD / 2);
+
+  if (!dragging) { vel *= .94; rotY += vel + dt * .45; }
+  holder.rotation.y = rotY;
+  holder.position.y = 1.5 + .25 + Math.sin(t * .9) * .06;   // zweeft net boven de sokkel
+  leather.color.lerp(target, .06);
+
+  document.querySelector('[data-ui]').style.opacity = 1 - Math.min(1, pSmooth * 4);
+  document.querySelector('[data-hint]').style.opacity = 1 - Math.min(1, pSmooth * 4);
+  renderer.render(scene, cam);
+});
+</script>
+</body>
+</html>
