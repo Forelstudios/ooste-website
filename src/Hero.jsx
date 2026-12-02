@@ -33,6 +33,7 @@ const VIEW = {
   slogan:  { dir: [-.38, -.05, 1], yaw: -.28 },
   stiksel: { dir: [-.3, .2, 1],    yaw: .3, side: 'r', ink: 'dark', inkM: 'light' },
   leer:    { dir: [.55, .45, .75], yaw: .38 },
+  all:     { dir: [0, .06, 1],     yaw: 0, ink: 'dark', inkM: 'dark' },   // overzicht aan het einde
 };
 const FALLBACK = [[0, .3, 1], [.4, .1, 1], [-.4, 0, 1], [.5, .4, .8]];
 // placeholderteksten, klant schrijft de echte
@@ -68,7 +69,9 @@ export default function Hero({ color, refs }) {
     // volgorde in de waaier = volgorde in diepte, zodat pasjes nooit door elkaar gaan
     const order = cards.map((_, i) => i).sort((a, b) => SLOTS[a].z - SLOTS[b].z);
     if (query.has('perf')) console.log(`PERF build-end ${Math.round(performance.now())}`);
-    return { ...H3D, cards, order };
+    // laatste "detail" = overzicht: de camera zoomt aan het einde van de tour uit naar de hele houder
+    const details = [...H3D.details, { name: 'all', position: new THREE.Vector3(0, 0, 0), distance: 1 }];
+    return { ...H3D, details, cards, order };
   }, []);
 
   // omgevingslicht voor reflecties
@@ -124,7 +127,10 @@ export default function Hero({ color, refs }) {
 
     // p = voortgang van de details-tour (eigen scroller, alleen als de tour open is); anders staat de hero stil
     const R = refs, TS = R.tour.current;
-    const p = forcedP ?? (R.mode.current && TS ? clamp(TS.scrollTop / Math.max(1, TS.scrollHeight - TS.clientHeight)) : 0);
+    // tour-voortgang; is de tour net gesloten (scroller verborgen) dan blijft de laatste stand staan tot de hero uit beeld is
+    if (!R.mode.current) s.lastP = 0;
+    else if (TS && TS.clientHeight) s.lastP = clamp(TS.scrollTop / Math.max(1, TS.scrollHeight - TS.clientHeight));
+    const p = forcedP ?? (R.mode.current ? s.lastP || 0 : 0);
     s.sh = lerp(s.sh, !R.mode.current && innerWidth > 700 ? R.h.current : 0, .1);   // hero: houder schuift naar rechts naast het logo
     s.pS = forcedP ?? lerp(s.pS, p, .08);
     const pS = s.pS;
@@ -192,6 +198,11 @@ export default function Hero({ color, refs }) {
       const mob = cam.aspect < 1 ? Math.pow(1 / cam.aspect, .68) : 1;   // smal scherm: iets verder weg
       DETAILS.forEach((dd, i) => {
         const v = VIEW[dd.name], dir = new THREE.Vector3(...(v ? v.dir : FALLBACK[i % 4])).normalize();
+        if (dd.name === 'all') {   // zelfde afstand en blik als het beginbeeld: hele houder in beeld
+          const c0 = new THREE.Vector3(0, a.cy, 0);
+          camPts.push(c0.clone().addScaledVector(dir, a.d)); lookPts.push(c0);
+          return;
+        }
         camPts.push(dd.position.clone().addScaledVector(dir, dd.distance * 1.25 * mob));
         lookPts.push(dd.position.clone());
       });
@@ -210,7 +221,7 @@ export default function Hero({ color, refs }) {
 
     // labels en UI (direct op de DOM, geen React-rerender per frame)
     const near = Math.round(pos), di = near - 1;
-    const alpha = di >= 0 && di < N ? clamp(1 - Math.abs(pos - near) * 6) : 0;
+    const alpha = di >= 0 && di < N && DETAILS[di].name !== 'all' ? clamp(1 - Math.abs(pos - near) * 6) : 0;
     if (di !== s.shown && di >= 0 && di < N) {
       s.shown = di; const nm = DETAILS[di].name;
       R.dt.current.textContent = LABEL[nm] || nm.charAt(0).toUpperCase() + nm.slice(1);

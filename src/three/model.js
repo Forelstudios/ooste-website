@@ -183,11 +183,11 @@ export function buildHolder({ leather: leatherHex, metal: metalHex }) {
   // ---------- maten ----------
   const W = 3.4, H = 2.26, X0 = -W / 2, X1 = W / 2, Y0 = -H / 2, Y1 = H / 2, R = .17;
   const T = .028;                       // dikte van één laag leer (~0,9 mm)
-  const BT = .01, BS = .006, DEPTH = T - 2 * BT;  // afgeronde snijrand
+  const BT = .004, BS = .003, DEPTH = T - 2 * BT;  // snijrand nauwelijks afgerond: de lagen vormen langs de rand één dichte, gestikte kant
   const OPEN1 = .55;                    // opening vak 1 (voor en achter)
   const front2 = x => .09 + (-.1 - .09) * smooth(-.12, .32, x);                       // S-trede
   const back2 = x => -.12 + (.08 + .12) * Math.min(1, Math.max(0, (x + .16) / .32));  // schuine trede (gespiegeld)
-  const G1 = .024, G2 = .006, GB1 = .01, GB2 = .008;   // luchtruimte (bolling) in de lege vakken
+  const G1 = .01, G2 = .002, GB1 = .005, GB2 = .003;   // luchtruimte (bolling) in de lege vakken
 
   // afstand tot de gestikte rand (zijkanten + onderkant, met ronde hoeken)
   function dEdge(x, y) {
@@ -214,7 +214,7 @@ export function buildHolder({ leather: leatherHex, metal: metalHex }) {
   //   B2 = buitenste vak achterkant (schuine trede), B1 = bovenste vak achterkant, F1 = bovenste vak voor.
   // Vak F2 (voor, S-trede) blijft leeg: een pasje daarin zou het oog en de slogan op F1 afdekken.
   const card = { W: 2.62, H: 1.65 }, CT = .006, CM = .0015;   // pasdikte (cards.js) + speling
-  const ST_R = .0072, THR_TOP = ST_R * 1.15;                   // garen ligt ~1,15·r boven het leer
+  const ST_R = .0058, THR_TOP = ST_R * 1.15;                   // garen ligt ~1,15·r boven het leer
   const SL = [
     { x: -.09, top: .65, side: 'back' },
     { x: .1, top: .66, side: 'back' },
@@ -223,7 +223,12 @@ export function buildHolder({ leather: leatherHex, metal: metalHex }) {
   const rect = s => ({ x0: s.x - card.W / 2, x1: s.x + card.W / 2, y0: s.top - card.H, y1: s.top });
   const [rB2, rB1, rF1] = SL.map(rect);
   // 1 waar het pasje ligt (+4 mm), daarbuiten sluit het leer binnen ~0,02 om de pasrand heen
-  const cush = (r, x, y) => 1 - smooth(.004, .022, Math.hypot(Math.max(r.x0 - x, 0, x - r.x1), Math.max(r.y0 - y, 0, y - r.y1)));
+  // Het leer drapeert zacht over de pasrand: ruim langs de zijkanten en boven, krap onderin (daar trekt het stiksel het strak).
+  const cush = (r, x, y) => {
+    const dx = Math.max(r.x0 - x, 0, x - r.x1) / .17, dyUp = Math.max(y - r.y1, 0) / .11, dyDn = Math.max(r.y0 - y, 0) / .035;
+    const d = Math.hypot(dx, dyUp, dyDn);
+    return 1 - smooth(.02, 1, d);
+  };
 
   // z van voor-/achtervlak per laag als functie van (x,y); een vak met pasje wijkt minstens
   // pasdikte + speling, een leeg vak bolt alleen zacht op.
@@ -258,9 +263,10 @@ export function buildHolder({ leather: leatherHex, metal: metalHex }) {
 
   const leather = new THREE.MeshPhysicalMaterial({
     color: leatherHex, map: panel.color, roughness: .6, roughnessMap: panel.rough,
-    normalMap: grain, normalScale: new THREE.Vector2(.25, .25),
-    clearcoat: .25, clearcoatRoughness: .55, clearcoatNormalMap: panel.crease, clearcoatNormalScale: new THREE.Vector2(.35, .35),
-    sheen: .35, sheenRoughness: .5, sheenColor: new THREE.Color('#6a5a58'),
+    normalMap: grain, normalScale: new THREE.Vector2(.3, .3),
+    specularIntensity: .5,
+    clearcoat: .22, clearcoatRoughness: .42, clearcoatNormalMap: panel.crease, clearcoatNormalScale: new THREE.Vector2(.18, .18),
+    sheen: .12, sheenRoughness: .6, sheenColor: new THREE.Color('#3a2a2a'),
   });
   // geverfde snijrand: zelfde kleur (gedeeld Color-object), iets donkerder en glanzender
   const edge = new THREE.MeshPhysicalMaterial({ map: grayTex(150), roughness: .38, clearcoat: .6, clearcoatRoughness: .28 });
@@ -362,7 +368,7 @@ export function buildHolder({ leather: leatherHex, metal: metalHex }) {
   layer(x => back2(x) - IN, Z.B2);
 
   // ---------- stiksels: echte draadjes ----------
-  const SI = .1, SR = R - SI, ST_LEN = .078, ST_PITCH = .1, ST_AL = .42;   // ST_AL ≈ 24° schuin
+  const SI = .1, SR = R - SI, ST_LEN = .062, ST_PITCH = .08, ST_AL = .16;   // fijn, bijna recht stiksel (ST_AL ≈ 9° schuin)
   const path = densify([
     ...arc(X0 + R, Y0 + R, SR, Math.PI, Math.PI * 1.5, 16), ...arc(X1 - R, Y0 + R, SR, -Math.PI / 2, 0, 16),
     ...arc(X1 - R, Y1 - R, SR, 0, Math.PI / 2, 16), ...arc(X0 + R, Y1 - R, SR, Math.PI / 2, Math.PI, 16),

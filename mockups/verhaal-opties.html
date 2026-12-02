@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oosté — opties verhaalpagina</title>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400&family=Marcellus&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #151412; color: #eee; font-family: Jost, sans-serif; font-weight: 300; padding: 40px 24px 90px; }
+  h1.t { font: 400 38px Marcellus, serif; text-align: center; }
+  .sub { text-align: center; color: #9a948a; font-size: 14px; margin: 8px 0 44px; }
+  .wrap { max-width: 1280px; margin: 0 auto 80px; }
+  .label { display: flex; gap: 14px; align-items: baseline; margin-bottom: 12px; }
+  .label b { background: #eee; color: #111; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 500; flex: none; }
+  .label h2 { font-size: 18px; font-weight: 400; } .label span { color: #9a948a; font-size: 14px; }
+
+  /* ---- gedeelde site-stijl ---- */
+  .site { background: linear-gradient(180deg, #fbf9f5, #f6f2ea); color: #1d1b18; overflow: clip; position: relative; }
+  .site img { display: block; width: 100%; object-fit: cover; }
+  .site .logo { display: block; height: 22px; width: auto; margin: 0 auto; }
+  .site .top { text-align: center; padding: 34px 0 0; }
+  .site h1, .site h2 { font-family: Marcellus, serif; font-weight: 400; }
+  .site p { color: #5d574e; line-height: 1.7; font-size: 15px; }
+  .site cite, .site figcaption { font-style: normal; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: #6b645b; }
+  .btn { display: inline-block; font-size: 11px; letter-spacing: .25em; text-transform: uppercase; padding: 15px 30px; border: 1px solid #1d1b18; color: #1d1b18; text-decoration: none; }
+  .btn.dark { background: #1d1b18; color: #f7f2ea; }
+  .syn { text-align: center; max-width: 720px; margin: 0 auto; padding: 70px 24px 90px; }
+  .syn h1 { font-size: 54px; line-height: 1.1; margin-bottom: 22px; }
+  .syn p { font-size: 17px; }
+
+  /* 1 HOOFDSTUKKEN — foto en tekst wisselen af */
+  .v1 .ch { display: grid; grid-template-columns: 1.1fr 1fr; gap: 80px; align-items: center; padding: 50px 64px; max-width: 1200px; margin: 0 auto; }
+  .v1 .ch:nth-of-type(even) { grid-template-columns: 1fr 1.1fr; } .v1 .ch:nth-of-type(even) figure { order: 2; }
+  .v1 .ch img { aspect-ratio: 4/5; }
+  .v1 .ch h2 { font-size: 38px; line-height: 1.15; margin-bottom: 16px; }
+  .v1 .ch p { max-width: 400px; }
+  .v1 .end { text-align: center; padding: 90px 24px 100px; }
+  .v1 .end h2 { font-size: 34px; margin-bottom: 26px; }
+
+  /* 2 MANIFEST — één groot beeld, citaat, strook */
+  .v2 .big { position: relative; margin: 0 48px; }
+  .v2 .big img { aspect-ratio: 21/9; }
+  .v2 .quote { max-width: 860px; margin: 0 auto; padding: 100px 24px 90px; text-align: center; }
+  .v2 .quote blockquote { font: 400 42px/1.25 Marcellus, serif; margin-bottom: 22px; text-wrap: balance; }
+  .v2 .cols { columns: 2; column-gap: 64px; max-width: 920px; margin: 0 auto; padding: 0 24px 90px; }
+  .v2 .cols p { margin-bottom: 18px; break-inside: avoid; }
+  .v2 .strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+  .v2 .strip img { aspect-ratio: 2/3; }
+  .v2 .strip figure { position: relative; }
+  .v2 .strip figure::after { content: ''; position: absolute; inset: 55% 0 0; background: linear-gradient(transparent, rgba(20,14,10,.62)); pointer-events: none; }
+  .v2 .strip figcaption { position: absolute; left: 20px; bottom: 16px; color: #fff; z-index: 1; }
+
+  /* 3 TIJDLIJN — drie momenten langs een lijn */
+  .v3 .line { position: relative; max-width: 1000px; margin: 0 auto; padding: 20px 48px 100px; }
+  .v3 .line::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 60px; width: 1px; background: rgba(29,27,24,.22); }
+  .v3 .m { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; padding: 40px 0; position: relative; }
+  .v3 .m::before { content: ''; position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; border-radius: 50%; background: #1d1b18; transform: translate(-50%, -50%); box-shadow: 0 0 0 6px #f8f5ee; }
+  .v3 .m .tx { text-align: right; } .v3 .m:nth-child(even) .tx { order: 2; text-align: left; }
+  .v3 .m h2 { font-size: 32px; margin-bottom: 10px; }
+  .v3 .m .when { font: 400 15px Marcellus, serif; color: #6b645b; margin-bottom: 8px; }
+  .v3 .m img { aspect-ratio: 4/3; }
+
+  /* 4 WAARDEN — vaste foto links, stellingen scrollen rechts */
+  .v4 .split { display: grid; grid-template-columns: 1fr 1fr; max-width: 1200px; margin: 0 auto; padding: 0 48px 100px; gap: 72px; }
+  .v4 .pin { position: sticky; top: 40px; align-self: start; padding-top: 10px; }
+  .v4 .pin img { aspect-ratio: 4/5; max-height: 640px; }
+  .v4 .st { min-height: 520px; display: flex; flex-direction: column; justify-content: center; padding: 48px 0; border-top: 1px solid rgba(29,27,24,.14); }
+  .v4 .st:first-child { border-top: 0; }
+  .v4 .st h2 { font-size: 60px; line-height: 1.05; margin-bottom: 16px; }
+  .v4 .st p { max-width: 380px; }
+
+  /* 5 BRIEF — persoonlijk, smalle kolom */
+  .v5 .letter { max-width: 560px; margin: 0 auto; padding: 10px 24px 100px; }
+  .v5 .letter img { aspect-ratio: 3/2; margin-bottom: 44px; }
+  .v5 .letter p { font-size: 17px; line-height: 1.8; margin-bottom: 20px; color: #2c2924; }
+  .v5 .letter p:first-of-type::first-letter { font: 400 64px/.8 Marcellus, serif; float: left; padding: 6px 12px 0 0; color: #4a0f10; }
+  .v5 .sign { font: italic 400 30px Marcellus, serif; color: #1d1b18; margin-top: 30px; }
+  .v5 .sign small { display: block; font: 300 11px Jost, sans-serif; letter-spacing: .22em; text-transform: uppercase; color: #6b645b; margin-top: 6px; }
+  .v5 .shot { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 44px -80px; }
+  .v5 .shot img { aspect-ratio: 4/5; }
+</style>
+</head>
+<body>
+<h1 class="t">Verhaalpagina — opties</h1>
+<p class="sub">Bovenaan staat overal dezelfde korte synopsis. Dummytekst en bestaande foto's; daaronder vijf manieren om het verhaal te vertellen. Zeg het nummer (of een mix), dan bouw ik het in.</p>
+
+<!-- 1 -->
+<div class="wrap"><div class="label"><b>1</b><h2>Hoofdstukken</h2><span>foto en tekst wisselen af, afsluiten met de houder</span></div>
+<div class="site v1">
+  <div class="top"><img class="logo" src="../public/logo-woord.png" alt="Oosté"></div>
+  <div class="syn"><h1>Het verhaal achter Oosté</h1><p>Dummytekst — een korte synopsis van twee of drie zinnen. Wie we zijn, waar het begon en waarom een pasjeshouder ertoe doet.</p></div>
+  <section class="ch"><figure><img src="../public/vibes/lamp.webp" alt=""></figure><div><h2>Hoe het begon</h2><p>Dummytekst — een alinea over het begin. Het idee, de eerste schets, de eerste houder die iemand in zijn jaszak stak.</p></div></section>
+  <section class="ch"><figure><img src="../public/vibes/boot.webp" alt=""></figure><div><h2>Het leer</h2><p>Dummytekst — een alinea over het materiaal en de afwerking. Metallic print, handwerk, kleine series.</p></div></section>
+  <section class="ch"><figure><img src="../public/vibes/cabrio.webp" alt=""></figure><div><h2>Onderweg</h2><p>Dummytekst — een alinea over hoe Oosté gedragen wordt. Dagelijks, op reis, altijd bij de hand.</p></div></section>
+  <div class="end"><h2>Zie de collectie</h2><a class="btn dark" href="#">Bekijk de houder</a></div>
+</div></div>
+
+<!-- 2 -->
+<div class="wrap"><div class="label"><b>2</b><h2>Manifest</h2><span>groot beeld, één zin als kop, tekst in twee kolommen, fotostrook</span></div>
+<div class="site v2">
+  <div class="top"><img class="logo" src="../public/logo-woord.png" alt="Oosté"></div>
+  <div class="syn"><h1>Het verhaal achter Oosté</h1><p>Dummytekst — een korte synopsis van twee of drie zinnen. Wie we zijn, waar het begon en waarom een pasjeshouder ertoe doet.</p></div>
+  <figure class="big"><img src="../public/vibes/cabrio.webp" alt=""></figure>
+  <div class="quote"><blockquote>“Dummytekst: één zin die zegt waar Oosté voor staat.”</blockquote><cite>De makers</cite></div>
+  <div class="cols"><p>Dummytekst — eerste alinea. Een langere vertelling over het merk, in twee kolommen zoals in een tijdschrift. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore.</p><p>Dummytekst — tweede alinea. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit.</p><p>Dummytekst — derde alinea. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p></div>
+  <div class="strip"><figure><img src="../public/vibes/lamp.webp" alt=""><figcaption>Licht</figcaption></figure><figure><img src="../public/vibes/boot.webp" alt=""><figcaption>Leer</figcaption></figure><figure><img src="../public/vibes/cabrio.webp" alt=""><figcaption>Onderweg</figcaption></figure></div>
+</div></div>
+
+<!-- 3 -->
+<div class="wrap"><div class="label"><b>3</b><h2>Tijdlijn</h2><span>drie momenten langs een verticale lijn</span></div>
+<div class="site v3">
+  <div class="top"><img class="logo" src="../public/logo-woord.png" alt="Oosté"></div>
+  <div class="syn"><h1>Het verhaal achter Oosté</h1><p>Dummytekst — een korte synopsis van twee of drie zinnen. Wie we zijn, waar het begon en waarom een pasjeshouder ertoe doet.</p></div>
+  <div class="line">
+    <div class="m"><div class="tx"><div class="when">Jaar</div><h2>Het idee</h2><p>Dummytekst — een alinea over het eerste moment.</p></div><img src="../public/vibes/lamp.webp" alt=""></div>
+    <div class="m"><div class="tx"><div class="when">Jaar</div><h2>Het eerste ontwerp</h2><p>Dummytekst — een alinea over het ontwerp en de materialen.</p></div><img src="../public/vibes/boot.webp" alt=""></div>
+    <div class="m"><div class="tx"><div class="when">Nu</div><h2>De collectie</h2><p>Dummytekst — een alinea over waar Oosté nu staat.</p></div><img src="../public/vibes/cabrio.webp" alt=""></div>
+  </div>
+</div></div>
+
+<!-- 4 -->
+<div class="wrap"><div class="label"><b>4</b><h2>Waarden</h2><span>foto blijft staan, grote stellingen scrollen rechts</span></div>
+<div class="site v4">
+  <div class="top"><img class="logo" src="../public/logo-woord.png" alt="Oosté"></div>
+  <div class="syn"><h1>Het verhaal achter Oosté</h1><p>Dummytekst — een korte synopsis van twee of drie zinnen. Wie we zijn, waar het begon en waarom een pasjeshouder ertoe doet.</p></div>
+  <div class="split">
+    <div class="pin"><img src="../public/vibes/boot.webp" alt=""></div>
+    <div>
+      <div class="st"><h2>Ambacht</h2><p>Dummytekst — twee zinnen over hoe het gemaakt wordt.</p></div>
+      <div class="st"><h2>Tijdloos</h2><p>Dummytekst — twee zinnen over waarom het niet uit de mode raakt.</p></div>
+      <div class="st"><h2>Klein</h2><p>Dummytekst — twee zinnen over kleine series en aandacht per stuk.</p></div>
+    </div>
+  </div>
+</div></div>
+
+<!-- 5 -->
+<div class="wrap"><div class="label"><b>5</b><h2>Brief</h2><span>persoonlijk, één smalle kolom, met handtekening</span></div>
+<div class="site v5">
+  <div class="top"><img class="logo" src="../public/logo-woord.png" alt="Oosté"></div>
+  <div class="syn"><h1>Het verhaal achter Oosté</h1><p>Dummytekst — een korte synopsis van twee of drie zinnen. Wie we zijn, waar het begon en waarom een pasjeshouder ertoe doet.</p></div>
+  <div class="letter">
+    <img src="../public/vibes/lamp.webp" alt="">
+    <p>Dummytekst — een brief van de maker. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua, ut enim ad minim veniam.</p>
+    <p>Dummytekst — tweede alinea. Quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse.</p>
+    <div class="shot"><img src="../public/vibes/boot.webp" alt=""><img src="../public/vibes/cabrio.webp" alt=""></div>
+    <p>Dummytekst — slotalinea. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt.</p>
+    <div class="sign">Naam<small>Oprichter, Oosté</small></div>
+  </div>
+</div></div>
+</body>
+</html>

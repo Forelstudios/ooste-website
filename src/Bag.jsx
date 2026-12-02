@@ -2,10 +2,10 @@ import { COLORS } from './colors.js';
 
 const BASE = import.meta.env.BASE_URL;
 export const PRICE = 49;   // placeholder: echte prijs volgt van de klant
-const eur = n => '€ ' + n.toFixed(2).replace('.', ',');
+export const eur = n => '€ ' + n.toFixed(2).replace('.', ',');
 
 // Tas als bonnetje: schuift van rechts in. items = { [kleurindex]: aantal }
-export function Bag({ open, close, items, setQty }) {
+export function Bag({ open, close, items, setQty, checkout }) {
   const rows = Object.entries(items).filter(([, q]) => q > 0).map(([i, q]) => ({ i: +i, q }));
   const count = rows.reduce((s, r) => s + r.q, 0);
   const total = count * PRICE;
@@ -47,7 +47,7 @@ export function Bag({ open, close, items, setQty }) {
           <hr />
           <div className="rc-total"><span>Totaal</span><span>{eur(total)}</span></div>
           <p className="rc-note">Incl. btw · verzending volgt</p>
-          <button className="btn dark rc-pay" disabled={!count}>Afrekenen</button>
+          <button className="btn dark rc-pay" disabled={!count} onClick={checkout}>Afrekenen</button>
           <div className="rc-thanks">Bedankt — Oosté</div>
         </div>
       </aside>
