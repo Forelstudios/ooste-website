@@ -3,6 +3,7 @@ import { Canvas } from '@react-three/fiber';
 import * as THREE from 'three';
 import Hero from './Hero.jsx';
 import { Nav, Menu } from './Nav.jsx';
+import { Bag } from './Bag.jsx';
 import { Vibes, Product, Footer } from './Page.jsx';
 import { COLORS, query } from './colors.js';
 
@@ -14,9 +15,12 @@ const forced = query.has('p') ? parseFloat(query.get('p')) : 0;
 export default function App() {
   const [color, setColor] = useState(+query.get('c') || 0);
   const [tour, setTour] = useState(forced > 0);     // details-tour open (de 3D scroll-animatie)
-  const [bag, setBag] = useState(0);
+  const [items, setItems] = useState({});          // tas: { kleurindex: aantal }
+  const [bagOpen, setBagOpen] = useState(false);
+  const bag = Object.values(items).reduce((s, q) => s + q, 0);
+  const setQty = (i, q) => setItems(it => ({ ...it, [i]: Math.max(0, q) }));
   // DOM-elementen/waarden die de 3D-loop elke frame leest of bijwerkt (zonder React-rerender)
-  const ui = useRef(), detail = useRef(), eb = useRef(), dt = useRef(), swatches = useRef();
+  const ui = useRef(), detail = useRef(), dt = useRef(), swatches = useRef();
   const tourEl = useRef(), fix = useRef(), hl = useRef(), mode = useRef(tour), h = useRef(0);
   mode.current = tour;
 
@@ -43,7 +47,7 @@ export default function App() {
     document.body.classList.toggle('tour', tour);
     if (tourEl.current) tourEl.current.scrollTop = 0;
     if (!tour) { document.body.classList.remove('zoom', 'uil'); }
-    const esc = e => e.key === 'Escape' && setTour(false);
+    const esc = e => e.key === 'Escape' && (setTour(false), setBagOpen(false));
     addEventListener('keydown', esc);
     return () => removeEventListener('keydown', esc);
   }, [tour]);
@@ -62,8 +66,9 @@ export default function App() {
 
   return (
     <>
-      <Nav go={go} bag={bag} />
+      <Nav go={go} bag={bag} openBag={() => { document.body.classList.remove('menu-open'); setBagOpen(true); }} />
       <Menu go={go} />
+      <Bag open={bagOpen} close={() => setBagOpen(false)} items={items} setQty={setQty} />
 
       {/* hero: vast beeld dat na de eerste scroll mee omhoog schuift */}
       <div className="herofix" ref={fix}>
@@ -74,7 +79,7 @@ export default function App() {
             camera={{ fov: 30, near: .1, far: 200, position: [0, .7, 12] }}
             gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true, toneMapping: THREE.ACESFilmicToneMapping }}
           >
-            <Hero color={COLORS[color]} refs={{ ui, detail, eb, dt, swatches, tour: tourEl, mode, h }} />
+            <Hero color={COLORS[color]} refs={{ ui, detail, dt, swatches, tour: tourEl, mode, h }} />
           </Canvas>
         </div>
 
@@ -96,7 +101,6 @@ export default function App() {
           </div>
         </div>
         <div className="detail" ref={detail}>
-          <div className="eb" ref={eb} />
           <div className="dt" ref={dt} />
           <div className="tx">Placeholder — korte tekst over dit detail, volgt van Oosté.</div>
         </div>
@@ -112,7 +116,7 @@ export default function App() {
       <main className="page">
         <div className="herospace" />
         <Vibes />
-        <Product color={COLORS[color]} setColor={setColor} addBag={() => setBag(b => b + 1)} />
+        <Product color={COLORS[color]} setColor={setColor} addBag={(n, i) => setItems(it => ({ ...it, [i]: Math.min(9, (it[i] || 0) + n) }))} />
         <Footer />
       </main>
     </>

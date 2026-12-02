@@ -211,7 +211,6 @@ export default function Hero({ color, refs }) {
     const alpha = di >= 0 && di < N ? clamp(1 - Math.abs(pos - near) * 6) : 0;
     if (di !== s.shown && di >= 0 && di < N) {
       s.shown = di; const nm = DETAILS[di].name;
-      R.eb.current.textContent = String(di + 1).padStart(2, '0') + ' — Detail';
       R.dt.current.textContent = LABEL[nm] || nm.charAt(0).toUpperCase() + nm.slice(1);
     }
     R.detail.current.style.opacity = alpha.toFixed(3);

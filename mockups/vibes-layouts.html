@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oosté — layout van de foto's</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;1,300&family=Inter:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #111; color: #eee; font-family: Inter, sans-serif; font-weight: 300; padding: 40px 24px 80px; }
+  h1 { font: 300 40px 'Cormorant Garamond', serif; text-align: center; }
+  .sub { text-align: center; color: #999; font-size: 14px; margin: 8px 0 40px; }
+  .wrap { max-width: 1280px; margin: 0 auto 64px; }
+  .label { display: flex; gap: 14px; align-items: baseline; margin-bottom: 12px; }
+  .label b { background: #eee; color: #111; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 500; }
+  .label h2 { font-size: 18px; font-weight: 400; } .label span { color: #999; font-size: 14px; }
+  .site { background: #f6f2ea; color: #1d1b18; border-radius: 6px; overflow: hidden; }
+  img { display: block; width: 100%; object-fit: cover; }
+  figcaption { font: italic 300 18px 'Cormorant Garamond', serif; margin-top: 10px; }
+
+  /* 1 HUIDIG — drie kolommen, middelste groot, zijkanten zweven */
+  .l1 { display: grid; grid-template-columns: 1fr 1.9fr 1fr; gap: 28px; align-items: end; padding: 80px 48px 120px; }
+  .l1 .a img, .l1 .c img { aspect-ratio: 3/4; } .l1 .b img { aspect-ratio: 4/5; }
+  .l1 .a { margin-bottom: 40px; } .l1 .c { margin-bottom: 90px; }
+
+  /* 2 GROOT + SMAL — één breed beeld, twee smalle eronder */
+  .l2 { padding: 70px 48px 100px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .l2 .b { grid-column: 1 / -1; } .l2 .b img { aspect-ratio: 21/9; }
+  .l2 .a img, .l2 .c img { aspect-ratio: 4/3; }
+
+  /* 3 TRAP — schuin gestapeld, tekst ernaast */
+  .l3 { padding: 90px 48px 110px; display: grid; grid-template-columns: repeat(12, 1fr); gap: 24px; align-items: start; }
+  .l3 .a { grid-column: 1 / 6; } .l3 .a img { aspect-ratio: 4/5; }
+  .l3 .b { grid-column: 6 / 13; margin-top: 140px; } .l3 .b img { aspect-ratio: 3/2; }
+  .l3 .c { grid-column: 3 / 8; margin-top: -60px; } .l3 .c img { aspect-ratio: 1; }
+
+  /* 4 FILMSTRIP — drie even grote staande beelden, edge-to-edge */
+  .l4 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+  .l4 img { aspect-ratio: 2/3; }
+  .l4 figcaption { position: absolute; left: 18px; bottom: 14px; color: #fff; text-shadow: 0 1px 8px rgba(0,0,0,.5); margin: 0; }
+  .l4 figure { position: relative; }
+
+  /* 5 SCROLLRIJ — horizontaal door te slepen */
+  .l5 { display: flex; gap: 20px; overflow-x: auto; padding: 70px 48px 100px; scroll-snap-type: x mandatory; }
+  .l5 figure { flex: 0 0 min(42%, 480px); scroll-snap-align: start; } .l5 img { aspect-ratio: 3/4; }
+</style>
+</head>
+<body>
+<h1>Layout van de foto's</h1>
+<p class="sub">Vijf opties voor het blok onder de hero. Zeg welk nummer (of een mix), dan bouw ik het in.</p>
+
+<div class="wrap"><div class="label"><b>1</b><h2>Huidig</h2><span>drie kolommen, middelste groot</span></div>
+  <div class="site l1">
+    <figure class="a"><img src="../public/vibes/lamp.webp"><figcaption>01</figcaption></figure>
+    <figure class="b"><img src="../public/vibes/cabrio.webp"><figcaption>j'adore les accessoires</figcaption></figure>
+    <figure class="c"><img src="../public/vibes/boot.webp"><figcaption>03</figcaption></figure>
+  </div></div>
+
+<div class="wrap"><div class="label"><b>2</b><h2>Breed + twee</h2><span>één groot panorama, twee kleinere eronder</span></div>
+  <div class="site l2">
+    <figure class="b"><img src="../public/vibes/cabrio.webp"><figcaption>j'adore les accessoires</figcaption></figure>
+    <figure class="a"><img src="../public/vibes/lamp.webp"><figcaption>01</figcaption></figure>
+    <figure class="c"><img src="../public/vibes/boot.webp"><figcaption>03</figcaption></figure>
+  </div></div>
+
+<div class="wrap"><div class="label"><b>3</b><h2>Trap</h2><span>schuin door elkaar, redactioneel</span></div>
+  <div class="site l3">
+    <figure class="a"><img src="../public/vibes/lamp.webp"><figcaption>01</figcaption></figure>
+    <figure class="b"><img src="../public/vibes/cabrio.webp"><figcaption>j'adore les accessoires</figcaption></figure>
+    <figure class="c"><img src="../public/vibes/boot.webp"><figcaption>03</figcaption></figure>
+  </div></div>
+
+<div class="wrap"><div class="label"><b>4</b><h2>Filmstrip</h2><span>drie staande beelden, tot de rand, bijschrift in beeld</span></div>
+  <div class="site l4">
+    <figure><img src="../public/vibes/lamp.webp"><figcaption>01</figcaption></figure>
+    <figure><img src="../public/vibes/cabrio.webp"><figcaption>j'adore les accessoires</figcaption></figure>
+    <figure><img src="../public/vibes/boot.webp"><figcaption>03</figcaption></figure>
+  </div></div>
+
+<div class="wrap"><div class="label"><b>5</b><h2>Scrollrij</h2><span>zijwaarts vegen, past op mobiel het best</span></div>
+  <div class="site l5">
+    <figure><img src="../public/vibes/lamp.webp"><figcaption>01</figcaption></figure>
+    <figure><img src="../public/vibes/cabrio.webp"><figcaption>j'adore les accessoires</figcaption></figure>
+    <figure><img src="../public/vibes/boot.webp"><figcaption>03</figcaption></figure>
+  </div></div>
+</body>
+</html>
