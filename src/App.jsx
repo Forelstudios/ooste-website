@@ -3,52 +3,117 @@ import { Canvas } from '@react-three/fiber';
 import * as THREE from 'three';
 import Hero from './Hero.jsx';
 import { Nav, Menu } from './Nav.jsx';
+import { Vibes, Product, Footer } from './Page.jsx';
 import { COLORS, query } from './colors.js';
+
+const BASE = import.meta.env.BASE_URL;
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const forced = query.has('p') ? parseFloat(query.get('p')) : 0;
 
 export default function App() {
   const [color, setColor] = useState(+query.get('c') || 0);
-  // DOM-elementen die de 3D-loop elke frame bijwerkt (zonder React-rerender)
+  const [tour, setTour] = useState(forced > 0);     // details-tour open (de 3D scroll-animatie)
+  const [bag, setBag] = useState(0);
+  // DOM-elementen/waarden die de 3D-loop elke frame leest of bijwerkt (zonder React-rerender)
   const ui = useRef(), hint = useRef(), detail = useRef(), eb = useRef(), dt = useRef(), swatches = useRef();
+  const tourEl = useRef(), fix = useRef(), hl = useRef(), mode = useRef(tour), h = useRef(0);
+  mode.current = tour;
 
+  // scrollen op de pagina: logo schuift naar links (h 0→1), daarna scrolt de hero mee omhoog
   useEffect(() => {
-    const forced = query.has('p') ? parseFloat(query.get('p')) : 0;
-    const onScroll = () => document.body.classList.toggle('scrolled', scrollY > 8 || forced > 0);
-    addEventListener('scroll', onScroll, { passive: true }); onScroll();
+    const onScroll = () => {
+      const y = scrollY, vh = innerHeight, k = ease(clamp(y / (vh * .55)));
+      h.current = query.has('bare') ? 0 : query.has('h') ? parseFloat(query.get('h')) : k;
+      document.body.classList.toggle('scrolled', y > 8 || forced > 0);
+      fix.current.style.setProperty('--h', h.current.toFixed(3));
+      fix.current.style.transform = `translateY(${-Math.max(0, y - vh)}px)`;
+      hl.current.classList.toggle('on', h.current > .7);
+    };
+    addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll); onScroll();
+    if (query.has('y')) scrollTo(0, parseFloat(query.get('y')) * innerHeight);   // voor screenshots
     if (query.has('menu')) document.body.classList.add('menu-open');
-    return () => removeEventListener('scroll', onScroll);
+    if (query.has('bare')) document.body.classList.add('bare');
+    if (query.has('sections')) document.body.classList.add('sections');
+    return () => { removeEventListener('scroll', onScroll); removeEventListener('resize', onScroll); };
   }, []);
+
+  // tour open/dicht: pagina vergrendelen, tour altijd vanaf het begin
+  useEffect(() => {
+    document.body.classList.toggle('tour', tour);
+    if (tourEl.current) tourEl.current.scrollTop = 0;
+    if (!tour) { document.body.classList.remove('zoom', 'uil'); }
+    const esc = e => e.key === 'Escape' && setTour(false);
+    addEventListener('keydown', esc);
+    return () => removeEventListener('keydown', esc);
+  }, [tour]);
+
+  // blokken onder de hero faden zacht in
+  useEffect(() => {
+    const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && (e.target.classList.add('in'), io.unobserve(e.target))), { threshold: .12 });
+    document.querySelectorAll('.rv').forEach(el => io.observe(el));
+    return () => io.disconnect();
+  }, []);
+
+  const go = id => {
+    document.body.classList.remove('menu-open'); setTour(false);
+    requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }));
+  };
 
   return (
     <>
-      <Nav />
-      <Menu />
-      <div className="stage">
-        <Canvas
-          dpr={[1, 2]}
-          resize={{ debounce: 0, scroll: false }}
-          camera={{ fov: 30, near: .1, far: 200, position: [0, .7, 12] }}
-          gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true, toneMapping: THREE.ACESFilmicToneMapping }}
-        >
-          <Hero color={COLORS[color]} refs={{ ui, hint, detail, eb, dt, swatches }} />
-        </Canvas>
-      </div>
+      <Nav go={go} bag={bag} />
+      <Menu go={go} />
 
-      <div className="ui" ref={ui}>
-        <div className="name">{COLORS[color].name}</div>
-        <div className="swatches" ref={swatches}>
-          {COLORS.map((c, i) => (
-            <button key={c.name} aria-label={c.name} className={'swatch' + (i === color ? ' active' : '')}
-              style={{ background: c.leather, '--m': c.metal }} onClick={() => setColor(i)} />
-          ))}
+      {/* hero: vast beeld dat na de eerste scroll mee omhoog schuift */}
+      <div className="herofix" ref={fix}>
+        <div className="stage">
+          <Canvas
+            dpr={[1, 2]}
+            resize={{ debounce: 0, scroll: false }}
+            camera={{ fov: 30, near: .1, far: 200, position: [0, .7, 12] }}
+            gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true, toneMapping: THREE.ACESFilmicToneMapping }}
+          >
+            <Hero color={COLORS[color]} refs={{ ui, hint, detail, eb, dt, swatches, tour: tourEl, mode, h }} />
+          </Canvas>
+        </div>
+
+        <div className="hl" ref={hl}>
+          <img className="wm" src={`${BASE}logo-woord.png`} alt="Oosté" />
+        </div>
+        <div className="hl-in">
+          <p>Placeholder — korte tekst over Oosté, volgt van de klant.</p>
+          <button className="btn" onClick={() => setTour(true)}>Bekijk details</button>
+        </div>
+
+        <div className="ui" ref={ui}>
+          <div className="name">{COLORS[color].name}</div>
+          <div className="swatches" ref={swatches}>
+            {COLORS.map((c, i) => (
+              <button key={c.name} aria-label={c.name} className={'swatch' + (i === color ? ' active' : '')}
+                style={{ background: c.leather, '--m': c.metal }} onClick={() => setColor(i)} />
+            ))}
+          </div>
+        </div>
+        <div className="hint" ref={hint}>Scroll ↓</div>
+        <div className="detail" ref={detail}>
+          <div className="eb" ref={eb} />
+          <div className="dt" ref={dt} />
+          <div className="tx">Placeholder — korte tekst over dit detail, volgt van Oosté.</div>
         </div>
       </div>
-      <div className="hint" ref={hint}>Scroll ↓</div>
-      <div className="detail" ref={detail}>
-        <div className="eb" ref={eb} />
-        <div className="dt" ref={dt} />
-        <div className="tx">Placeholder — korte tekst over dit detail, volgt van Oosté.</div>
-      </div>
-      <div className="scroll" />
+
+      {/* details-tour: eigen scroller die de 3D-animatie aanstuurt */}
+      <div className="tourscroll" ref={tourEl}><div style={{ height: '800vh' }} /></div>
+      <button className="back" onClick={() => setTour(false)}>← Terug</button>
+
+      {/* pagina: hero-ruimte, vibe-foto's, productpagina */}
+      <main className="page">
+        <div className="herospace" />
+        <Vibes />
+        <Product color={COLORS[color]} setColor={setColor} addBag={() => setBag(b => b + 1)} />
+        <Footer />
+      </main>
     </>
   );
 }

@@ -98,7 +98,7 @@ export default function Hero({ color, refs }) {
   }, []); // eslint-disable-line
 
   // slepen om te draaien (alleen bovenaan)
-  const st = useRef({ rot: query.has('r') ? parseFloat(query.get('r')) : .5, vel: 0, dragging: false, lastX: 0, pS: 0, shown: -1 });
+  const st = useRef({ rot: query.has('r') ? parseFloat(query.get('r')) : .5, vel: 0, dragging: false, lastX: 0, pS: 0, sh: 0, shown: -1 });
   useEffect(() => {
     const el = gl.domElement, s = st.current;
     const down = e => { s.dragging = true; s.lastX = e.clientX; };
@@ -120,7 +120,10 @@ export default function Hero({ color, refs }) {
     const yawOf = i => { const v = VIEW[DETAILS[i].name]; return v ? v.yaw : (i % 2 ? .25 : -.2); };
     const baseMatrix = (yaw, front, out) => out.makeRotationFromEuler(tmp.eul.set(-.08, front + yaw, 0));
 
-    const p = forcedP ?? clamp(scrollY / (document.body.scrollHeight - innerHeight));
+    // p = voortgang van de details-tour (eigen scroller, alleen als de tour open is); anders staat de hero stil
+    const R = refs, TS = R.tour.current;
+    const p = forcedP ?? (R.mode.current && TS ? clamp(TS.scrollTop / Math.max(1, TS.scrollHeight - TS.clientHeight)) : 0);
+    s.sh = lerp(s.sh, !R.mode.current && innerWidth > 700 ? R.h.current : 0, .1);   // hero: houder schuift naar rechts naast het logo
     s.pS = forcedP ?? lerp(s.pS, p, .08);
     const pS = s.pS;
     const sT = N ? clamp((pS - P_TOUR) / (.97 - P_TOUR)) : 0;      // tour-voortgang
@@ -197,10 +200,14 @@ export default function Hero({ color, refs }) {
       cam.position.copy(cp.applyMatrix4(tmp.baseM));
       tmp.v.copy(lp.applyMatrix4(tmp.baseM));
     }
+    if (s.sh > .001) {   // beeld naar links schuiven = houder staat rechts op het scherm
+      const off = s.sh * .21 * 2 * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * Math.abs(cam.position.z) * cam.aspect;
+      cam.position.x -= off; tmp.v.x -= off;
+    }
     cam.lookAt(tmp.v);
 
     // labels en UI (direct op de DOM, geen React-rerender per frame)
-    const R = refs, near = Math.round(pos), di = near - 1;
+    const near = Math.round(pos), di = near - 1;
     const alpha = di >= 0 && di < N ? clamp(1 - Math.abs(pos - near) * 6) : 0;
     if (di !== s.shown && di >= 0 && di < N) {
       s.shown = di; const nm = DETAILS[di].name;
