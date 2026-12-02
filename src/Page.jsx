@@ -96,12 +96,6 @@ export function Product({ color, setColor, addBag }) {
               style={{ background: c.leather, '--m': c.metal }} onClick={() => setColor(n)} />
           ))}
         </div>
-        <p className="tx">Placeholder — productomschrijving volgt van Oosté.</p>
-        <ul>
-          <li><span>Materiaal</span>Leer</li>
-          <li><span>Afwerking</span>Metallic print</li>
-          <li><span>Uitvoeringen</span>Bordeaux / goud · Groen / goud · Navy / zilver</li>
-        </ul>
         <div className="buyrow">
           <div className="qty" role="group" aria-label="Aantal">
             <button aria-label="Minder" onClick={() => setQty(q => Math.max(1, q - 1))} disabled={qty <= 1}>−</button>
@@ -110,6 +104,12 @@ export function Product({ color, setColor, addBag }) {
           </div>
           <button className="btn dark" onClick={add} disabled={busy}>In tas</button>
         </div>
+        <p className="tx">Placeholder — productomschrijving volgt van Oosté.</p>
+        <ul>
+          <li><span>Materiaal</span>Leer</li>
+          <li><span>Afwerking</span>Metallic print</li>
+          <li><span>Uitvoeringen</span>Bordeaux / goud · Groen / goud · Navy / zilver</li>
+        </ul>
       </div>
     </section>
   );

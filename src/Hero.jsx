@@ -86,6 +86,8 @@ export default function Hero({ color, refs }) {
       if (!live) return;
       if (query.has('perf')) console.log(`PERF compiled ${Math.round(performance.now())} programs ${gl.info.programs.length}`);
       setReady(true);
+      // loader pas weg als de houder getekend is, en minimaal 2,5s zichtbaar zodat de hele knipperreeks speelt
+      requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => document.body.classList.add('loaded'), Math.max(0, 2500 - performance.now()))));
     });
     return () => { live = false; };
   }, [gl, camera, scene, H]);
