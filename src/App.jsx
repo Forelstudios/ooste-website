@@ -16,7 +16,7 @@ export default function App() {
   const [tour, setTour] = useState(forced > 0);     // details-tour open (de 3D scroll-animatie)
   const [bag, setBag] = useState(0);
   // DOM-elementen/waarden die de 3D-loop elke frame leest of bijwerkt (zonder React-rerender)
-  const ui = useRef(), hint = useRef(), detail = useRef(), eb = useRef(), dt = useRef(), swatches = useRef();
+  const ui = useRef(), detail = useRef(), eb = useRef(), dt = useRef(), swatches = useRef();
   const tourEl = useRef(), fix = useRef(), hl = useRef(), mode = useRef(tour), h = useRef(0);
   mode.current = tour;
 
@@ -74,7 +74,7 @@ export default function App() {
             camera={{ fov: 30, near: .1, far: 200, position: [0, .7, 12] }}
             gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true, toneMapping: THREE.ACESFilmicToneMapping }}
           >
-            <Hero color={COLORS[color]} refs={{ ui, hint, detail, eb, dt, swatches, tour: tourEl, mode, h }} />
+            <Hero color={COLORS[color]} refs={{ ui, detail, eb, dt, swatches, tour: tourEl, mode, h }} />
           </Canvas>
         </div>
 
@@ -95,7 +95,6 @@ export default function App() {
             ))}
           </div>
         </div>
-        <div className="hint" ref={hint}>Scroll ↓</div>
         <div className="detail" ref={detail}>
           <div className="eb" ref={eb} />
           <div className="dt" ref={dt} />
@@ -105,7 +104,9 @@ export default function App() {
 
       {/* details-tour: eigen scroller die de 3D-animatie aanstuurt */}
       <div className="tourscroll" ref={tourEl}><div style={{ height: '800vh' }} /></div>
-      <button className="back" onClick={() => setTour(false)}>← Terug</button>
+      <button className="back" aria-label="Terug" onClick={() => setTour(false)}>
+        <svg width="22" height="14" viewBox="0 0 22 14" fill="none" stroke="currentColor" strokeWidth="1.3"><path d="M21 7H1M7 1L1 7l6 6" /></svg>
+      </button>
 
       {/* pagina: hero-ruimte, vibe-foto's, productpagina */}
       <main className="page">

@@ -216,7 +216,7 @@ export default function Hero({ color, refs }) {
     }
     R.detail.current.style.opacity = alpha.toFixed(3);
     const uiA = clamp(1 - pos / .35);
-    R.ui.current.style.opacity = R.hint.current.style.opacity = uiA.toFixed(3);
+    R.ui.current.style.opacity = uiA.toFixed(3);
     R.swatches.current.style.pointerEvents = uiA > .5 ? 'auto' : 'none';
     const vw = di >= 0 && di < N ? VIEW[DETAILS[di].name] || {} : {};
     const light = pos > .7 && ((innerWidth <= 700 && vw.inkM) || vw.ink) !== 'dark';
